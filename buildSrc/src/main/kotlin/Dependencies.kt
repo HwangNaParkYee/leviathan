@@ -5,6 +5,7 @@ object Dependencies {
         const val SECURITY = "org.springframework.boot:spring-boot-starter-security"
         const val WEB = "org.springframework.boot:spring-boot-starter-web"
         const val TEST = "org.springframework.boot:spring-boot-starter-test"
+		const val DATA_REDIS = "org.springframework.boot:spring-boot-starter-data-redis"
     }
 
     object Jwt {

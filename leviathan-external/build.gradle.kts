@@ -5,6 +5,8 @@ plugins {
 dependencies {
     implementation(project(":leviathan-common"))
     implementation(project(":leviathan-core"))
+
     implementation(Dependencies.SpringBoot.WEB)
     implementation(Dependencies.Jackson.DATABIND)
+	implementation(Dependencies.SpringBoot.DATA_REDIS)
 }
