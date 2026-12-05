@@ -24,4 +24,12 @@ public class SecurityResponseWriter {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.getWriter().write(objectMapper.writeValueAsString(LeviathanResponse.fail(errorCode)));
     }
+
+	public void writeUnexpected(final HttpServletResponse response) throws IOException {
+		response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+		response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+		response.getWriter().write(objectMapper.writeValueAsString(
+				LeviathanResponse.fail("FAIL-500", "서버 내부 오류가 발생했습니다.")));
+	}
 }
