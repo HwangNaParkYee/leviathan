@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ReviewTest {
 
     private final Problem problem = Problem.create(null, "title", "question", "hint", 1);
-    private final Member member = new Member("testUser", "encrypted");
+    private final Member member = Member.create("test@test.com", "testUser", "encrypted", "tester", null);
 
     @Test
     @DisplayName("정답 제출은 isRight가 1이다")

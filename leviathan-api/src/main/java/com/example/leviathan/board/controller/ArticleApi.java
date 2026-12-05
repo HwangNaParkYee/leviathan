@@ -42,7 +42,7 @@ public interface ArticleApi {
 	@ApiResponse(responseCode = "200", description = "작성 성공")
 	ResponseEntity<LeviathanResponse<SaveArticleResponse>> save(
 			@RequestBody final SaveArticleRequest dto,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "게시글 수정", description = "작성자 본인만 수정할 수 있습니다.")
 	@ApiResponse(responseCode = "200", description = "수정 성공")
@@ -51,7 +51,7 @@ public interface ArticleApi {
 	ResponseEntity<LeviathanResponse<String>> update(
 			@Parameter(description = "게시글 ID") @PathVariable final Long articleId,
 			@RequestBody final UpdateArticleRequest dto,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "게시글 삭제", description = "작성자 본인만 삭제할 수 있습니다.")
 	@ApiResponse(responseCode = "200", description = "삭제 성공")
@@ -59,5 +59,5 @@ public interface ArticleApi {
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 게시글 (B-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<Void>> deleteArticle(
 			@Parameter(description = "게시글 ID") @PathVariable final Long articleId,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 }

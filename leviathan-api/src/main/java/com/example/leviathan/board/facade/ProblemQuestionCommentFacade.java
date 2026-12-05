@@ -28,23 +28,23 @@ public class ProblemQuestionCommentFacade {
     private final MemberService memberService;
 
     @Transactional
-    public SaveCommentResponse saveComment(final SaveCommentRequest dto, final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public SaveCommentResponse saveComment(final SaveCommentRequest dto, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         ProblemQuestion problemQuestion = problemQuestionService.getById(dto.articleId());
 
         return SaveCommentResponse.from(problemQuestionCommentService.write(member, problemQuestion, dto.content()));
     }
 
     @Transactional
-    public UpdateCommentResponse updateComment(final Long commentId, final UpdateCommentRequest dto, final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public UpdateCommentResponse updateComment(final Long commentId, final UpdateCommentRequest dto, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
 
         return UpdateCommentResponse.from(problemQuestionCommentService.edit(commentId, member, dto.content()));
     }
 
     @Transactional
-    public void deleteComment(final Long commentId, final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public void deleteComment(final Long commentId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         problemQuestionCommentService.delete(commentId, member);
     }
 

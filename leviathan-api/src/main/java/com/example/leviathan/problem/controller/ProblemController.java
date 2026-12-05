@@ -25,7 +25,7 @@ public class ProblemController implements ProblemApi {
 
     @Override
     @PostMapping("/saveProblem")
-    public ResponseEntity<LeviathanResponse<Void>> saveProblem(@RequestBody final SaveProblemRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Void>> saveProblem(@RequestBody final SaveProblemRequest dto, @LoginId final Long memberId) {
         problemFacade.saveProblem(memberId, dto);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
@@ -44,34 +44,34 @@ public class ProblemController implements ProblemApi {
 
     @Override
     @PutMapping("/updateProblem")
-    public ResponseEntity<LeviathanResponse<Void>> updateProblem(@RequestBody final UpdateProblemRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Void>> updateProblem(@RequestBody final UpdateProblemRequest dto, @LoginId final Long memberId) {
         problemFacade.updateProblem(memberId, dto);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @PostMapping("/startProblem/{problemId}")
-    public ResponseEntity<LeviathanResponse<Void>> startProblem(@PathVariable final Long problemId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Void>> startProblem(@PathVariable final Long problemId, @LoginId final Long memberId) {
         problemFacade.startProblem(memberId, problemId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @DeleteMapping("/stopProblem")
-    public ResponseEntity<LeviathanResponse<Void>> stopProblem(@LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Void>> stopProblem(@LoginId final Long memberId) {
         problemFacade.stopProblem(memberId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @PostMapping("/runProblem")
-    public ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(@RequestBody final SubmitProblemRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(@RequestBody final SubmitProblemRequest dto, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.runProblem(memberId, dto)));
     }
 
     @Override
     @PostMapping("/submitProblem")
-    public ResponseEntity<LeviathanResponse<String>> submitProblem(@RequestBody final SubmitProblemRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<String>> submitProblem(@RequestBody final SubmitProblemRequest dto, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.submitProblem(memberId, dto)));
     }
 
@@ -83,7 +83,7 @@ public class ProblemController implements ProblemApi {
 
     @Override
     @GetMapping("/findMyProblem")
-    public ResponseEntity<LeviathanResponse<List<MyProblemResponse>>> getMyProblems(@LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<List<MyProblemResponse>>> getMyProblems(@LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getMyProblems(memberId)));
     }
 }

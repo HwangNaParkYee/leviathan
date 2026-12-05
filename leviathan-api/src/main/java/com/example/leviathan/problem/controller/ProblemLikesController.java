@@ -19,7 +19,7 @@ public class ProblemLikesController implements ProblemLikesApi {
 
     @Override
     @PostMapping("/{problemId}")
-    public ResponseEntity<LeviathanResponse<String>> toggleProblemLike(@PathVariable final Long problemId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<String>> toggleProblemLike(@PathVariable final Long problemId, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.likeUpProblem(memberId, problemId)));
     }
 
@@ -31,13 +31,13 @@ public class ProblemLikesController implements ProblemLikesApi {
 
     @Override
     @GetMapping("/likeCheck/{problemId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> checkProblemLike(@PathVariable final Long problemId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Boolean>> checkProblemLike(@PathVariable final Long problemId, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.checkProblemLike(problemId, memberId)));
     }
 
     @Override
     @GetMapping("/user-liked")
-    public ResponseEntity<LeviathanResponse<List<ProblemLikeResponse>>> getUserLikedProblems(@LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<List<ProblemLikeResponse>>> getUserLikedProblems(@LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getUserLikedProblems(memberId)));
     }
 }

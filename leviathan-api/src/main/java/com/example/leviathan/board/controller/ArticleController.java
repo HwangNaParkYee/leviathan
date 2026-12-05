@@ -42,20 +42,20 @@ public class ArticleController implements ArticleApi {
 
     @Override
     @PostMapping("/save")
-    public ResponseEntity<LeviathanResponse<SaveArticleResponse>> save(@RequestBody final SaveArticleRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<SaveArticleResponse>> save(@RequestBody final SaveArticleRequest dto, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionFacade.saveArticle(memberId, dto)));
     }
 
     @Override
     @PutMapping("/update/{articleId}")
-    public ResponseEntity<LeviathanResponse<String>> update(@PathVariable final Long articleId, @RequestBody final UpdateArticleRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<String>> update(@PathVariable final Long articleId, @RequestBody final UpdateArticleRequest dto, @LoginId final Long memberId) {
         problemQuestionFacade.updateArticle(memberId, dto, articleId);
         return ResponseEntity.ok().body(LeviathanResponse.success("게시물이 수정되었습니다."));
     }
 
     @Override
     @DeleteMapping("/delete/{articleId}")
-    public ResponseEntity<LeviathanResponse<Void>> deleteArticle(@PathVariable final Long articleId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Void>> deleteArticle(@PathVariable final Long articleId, @LoginId final Long memberId) {
         problemQuestionFacade.deleteArticle(memberId, articleId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }

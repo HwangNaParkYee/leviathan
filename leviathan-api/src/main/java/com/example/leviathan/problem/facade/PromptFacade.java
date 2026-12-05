@@ -24,12 +24,12 @@ public class PromptFacade {
     }
 
     @Transactional
-    public Long savePromptProblem(final UserPromptRequest dto, final String memberId) {
+    public Long savePromptProblem(final UserPromptRequest dto, final Long memberId) {
         if (!problemGenerationService.isValidTopic(dto.prompt())) {
             throw new ProblemException(ProblemErrorCode.INVALID_PROMPT);
         }
 
-        Member member = memberService.findByLoginId(memberId);
+        Member member = memberService.getMemberId(memberId);
 
         return problemGenerationService.generate(member, dto.prompt(), dto.level()).getId();
     }

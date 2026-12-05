@@ -16,33 +16,60 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
 
-    public Member findByLoginId(String loginId) {
-        return memberRepository.findByMemberId(loginId);
-    }
-
     @Transactional
-    public Member register(String memberId, String encodedPassword) {
+    public Member register(final String email, final String memberId, final String encodedPassword, final String name, final String schoolName) {
         if (memberRepository.existsByMemberId(memberId)) {
             throw new MemberException(MemberErrorCode.MEMBER_ALREADY_REGISTERED);
         }
-        return memberRepository.save(new Member(memberId, encodedPassword));
+		return memberRepository.save(Member.create(email, memberId, encodedPassword, name, schoolName));
     }
 
     @Transactional
-    public boolean registerAdminIfAbsent(String memberId, String encodedPassword) {
+    public boolean registerAdminIfAbsent(final String memberId, final String encodedPassword) {
         if (memberRepository.existsByMemberId(memberId)) {
             return false;
         }
+
         memberRepository.save(Member.createAdmin(memberId, encodedPassword));
         return true;
     }
 
     @Transactional
-    public boolean delete(Long id) {
-        if (memberRepository.findById(id).isEmpty()) {
-            return false;
-        }
-        memberRepository.deleteById(id);
-        return true;
+    public void withDraw(final Member member) {
+		validateWithDraw(member);
+		member.withDraw();
     }
+
+	@Transactional
+	public void updateInfoAndFlush(final Member member, final String email, final String name, final String schoolName) {
+		validateWithDraw(member);
+		member.updateInfo(email, name, schoolName);
+		memberRepository.flush();
+	}
+
+	public Member getMemberId(final Long id) {
+		return memberRepository.findById(id)
+				.orElseThrow(() -> new MemberException(MemberErrorCode.MEMBER_NOT_FOUND));
+	}
+
+	public Member getMemberLoginId(final String memberId) {
+		return memberRepository.findByMemberId(memberId)
+				.orElseThrow(() -> new MemberException(MemberErrorCode.MEMBER_NOT_FOUND));
+	}
+
+	public Member getMemberUuid(final String uuid) {
+		return memberRepository.findByMemberUuid(uuid)
+				.orElseThrow(() -> new MemberException(MemberErrorCode.MEMBER_NOT_FOUND));
+	}
+
+	public Member getMemberEmail(final String email) {
+		return memberRepository.findByEmail(email)
+				.orElseThrow(() -> new MemberException(MemberErrorCode.MEMBER_NOT_FOUND));
+	}
+
+	private void validateWithDraw(final Member member) {
+		if(member.getDeletedAt() != null) {
+			throw new MemberException(MemberErrorCode.MEMBER_ALREADY_WITHDRAW);
+		}
+	}
 }

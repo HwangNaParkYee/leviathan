@@ -24,7 +24,7 @@ public class PromptController implements PromptApi {
 
     @Override
     @PostMapping("/savePromptProblem")
-    public ResponseEntity<LeviathanResponse<FindProblemResponse>> savePromptProblem(@RequestBody final UserPromptRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<FindProblemResponse>> savePromptProblem(@RequestBody final UserPromptRequest dto, @LoginId final Long memberId) {
         Long problemId = promptFacade.savePromptProblem(dto, memberId);
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.findProblem(problemId)));
     }

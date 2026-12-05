@@ -16,7 +16,7 @@ public class CommentLikesController implements CommentLikesApi {
 
     @Override
     @PostMapping("/{commentId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> toggleCommentLike(@PathVariable final Long commentId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Boolean>> toggleCommentLike(@PathVariable final Long commentId, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentLikesFacade.toggleCommentLike(commentId, memberId)));
     }
 
@@ -28,7 +28,7 @@ public class CommentLikesController implements CommentLikesApi {
 
     @Override
     @GetMapping("/likeCheck/{commentId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> toggleLikeCheck(@PathVariable final Long commentId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Boolean>> toggleLikeCheck(@PathVariable final Long commentId, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentLikesFacade.toggleLikeCheck(commentId, memberId)));
     }
 }

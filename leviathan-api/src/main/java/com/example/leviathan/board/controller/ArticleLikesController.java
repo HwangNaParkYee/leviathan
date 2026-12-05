@@ -16,14 +16,14 @@ public class ArticleLikesController implements ArticleLikesApi {
 
     @Override
     @PostMapping("/article/likeUp/{articleId}")
-    public ResponseEntity<LeviathanResponse<Void>> likeUp(@PathVariable final Long articleId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Void>> likeUp(@PathVariable final Long articleId, @LoginId final Long memberId) {
         problemQuestionLikesFacade.toggleLike(memberId, articleId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @GetMapping("article/likeCheck/{articleId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> findByArticleIdMemberArticleLike(@PathVariable final Long articleId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Boolean>> findByArticleIdMemberArticleLike(@PathVariable final Long articleId, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionLikesFacade.isLiked(memberId, articleId)));
     }
 }

@@ -21,7 +21,7 @@ public interface PromptApi {
 	@ApiResponse(responseCode = "400", description = "리눅스 실습 문제로 부적절한 요청 (P-40004)", content = @Content)
 	ResponseEntity<LeviathanResponse<FindProblemResponse>> savePromptProblem(
 			@RequestBody final UserPromptRequest dto,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "AI 문제 미리보기", description = "저장하지 않고 생성 결과만 반환합니다.")
 	@ApiResponse(responseCode = "200", description = "생성 성공")

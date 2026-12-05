@@ -4,7 +4,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,11 +11,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class MemberTest {
 
     @Test
-    @DisplayName("일반 회원은 ROLE_MEMBER 권한만 가진다")
+    @DisplayName("일반 회원은 ROLE_MEMBER 권한만 가지고 UUID가 발급된다")
     void member_Authorities() {
-        Member member = new Member("testUser", "encrypted");
+        Member member = Member.create("test@test.com", "testUser", "encrypted", "tester", "school");
 
         assertFalse(member.isAdmin());
+        assertNotNull(member.getMemberUuid());
         assertEquals(List.of("ROLE_MEMBER"), member.getRole().getAuthorityNames());
     }
 
@@ -40,21 +40,17 @@ class MemberTest {
     }
 
     @Test
-    @DisplayName("RefreshToken 교체 시 토큰과 만료일이 바뀐다")
-    void refreshToken_Rotate() {
-        Member member = new Member("testUser", "encrypted");
-        RefreshToken token = RefreshToken.issue(member, "old", LocalDateTime.of(2026, 1, 1, 0, 0));
+    @DisplayName("탈퇴하면 deletedAt이 기록된다")
+    void withDraw() {
+        Member member = memberWithId(1L);
 
-        LocalDateTime newExpiry = LocalDateTime.of(2026, 1, 2, 0, 0);
-        token.rotate("new", newExpiry);
+        member.withDraw();
 
-        assertEquals(member, token.getMember());
-        assertEquals("new", token.getRefreshToken());
-        assertEquals(newExpiry, token.getExpiryDate());
+        assertNotNull(member.getDeletedAt());
     }
 
-    private Member memberWithId(Long id) {
-        Member member = new Member("user" + id, "encrypted");
+    private Member memberWithId(final Long id) {
+        Member member = Member.create("user" + id + "@test.com", "user" + id, "encrypted", "user" + id, null);
         ReflectionTestUtils.setField(member, "id", id);
         return member;
     }
