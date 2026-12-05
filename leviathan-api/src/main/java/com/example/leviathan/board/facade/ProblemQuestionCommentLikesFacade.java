@@ -21,14 +21,14 @@ public class ProblemQuestionCommentLikesFacade {
     private final MemberService memberService;
 
     @Transactional
-    public boolean toggleCommentLike(final Long commentId, final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public boolean toggleCommentLike(final Long commentId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
 
         return problemQuestionCommentLikesService.toggle(member, problemQuestionCommentService.getById(commentId));
     }
 
-    public boolean toggleLikeCheck(final Long commentId, final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public boolean toggleLikeCheck(final Long commentId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
 
         return !problemQuestionCommentLikesService.isLiked(member, problemQuestionCommentService.getById(commentId));
     }

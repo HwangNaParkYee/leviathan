@@ -21,22 +21,22 @@ public class ProblemQuestionLikesFacade {
     private final MemberService memberService;
 
     @Transactional
-    public void toggleLike(final String memberId, final Long articleId) {
+    public void toggleLike(final Long memberId, final Long articleId) {
         Member member = getMember(memberId);
         ProblemQuestion problemQuestion = problemQuestionService.getById(articleId);
 
         problemQuestionLikesService.toggle(member, problemQuestion);
     }
 
-    public boolean isLiked(final String memberId, final Long articleId) {
+    public boolean isLiked(final Long memberId, final Long articleId) {
         Member member = getMember(memberId);
         ProblemQuestion problemQuestion = problemQuestionService.getById(articleId);
 
         return problemQuestionLikesService.isLiked(member, problemQuestion);
     }
 
-    private Member getMember(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    private Member getMember(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
 
         return member;
     }

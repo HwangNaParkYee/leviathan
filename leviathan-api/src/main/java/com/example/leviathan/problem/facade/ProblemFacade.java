@@ -40,8 +40,8 @@ public class ProblemFacade {
     private final MemberService memberService;
 
     @Transactional
-    public void saveProblem(final String memberId, final SaveProblemRequest dto) {
-        Member member = memberService.findByLoginId(memberId);
+    public void saveProblem(final Long memberId, final SaveProblemRequest dto) {
+        Member member = memberService.getMemberId(memberId);
 
         problemService.create(member, dto.title(), dto.question(), dto.hint(), dto.lv());
     }
@@ -65,33 +65,33 @@ public class ProblemFacade {
     }
 
     @Transactional
-    public void updateProblem(final String memberId, final UpdateProblemRequest dto) {
-        Member member = memberService.findByLoginId(memberId);
+    public void updateProblem(final Long memberId, final UpdateProblemRequest dto) {
+        Member member = memberService.getMemberId(memberId);
 
         problemService.update(member, dto.problemId(), dto.title(), dto.question(), dto.hint(), dto.lv());
     }
 
-    public void startProblem(final String memberId, final Long problemId) {
-        Member member = memberService.findByLoginId(memberId);
+    public void startProblem(final Long memberId, final Long problemId) {
+        Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(problemId);
 
         submissionService.start(member, problem);
     }
 
-    public void stopProblem(final String memberId) {
-        submissionService.stop(memberService.findByLoginId(memberId));
+    public void stopProblem(final Long memberId) {
+        submissionService.stop(memberService.getMemberId(memberId));
     }
 
-    public RunProblemResponse runProblem(final String memberId, final SubmitProblemRequest dto) {
-        Member member = memberService.findByLoginId(memberId);
+    public RunProblemResponse runProblem(final Long memberId, final SubmitProblemRequest dto) {
+        Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(dto.problemId());
 
         return RunProblemResponse.from(submissionService.run(member, problem, dto.answer()));
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public String submitProblem(final String memberId, final SubmitProblemRequest dto) {
-        Member member = memberService.findByLoginId(memberId);
+    public String submitProblem(final Long memberId, final SubmitProblemRequest dto) {
+        Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(dto.problemId());
 
         Review review = submissionService.submit(member, problem, dto.answer());
@@ -100,8 +100,8 @@ public class ProblemFacade {
     }
 
     @Transactional
-    public String likeUpProblem(final String memberId, final Long problemId) {
-        Member member = memberService.findByLoginId(memberId);
+    public String likeUpProblem(final Long memberId, final Long problemId) {
+        Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(problemId);
 
         return problemLikesService.toggle(member, problem) ? "Favorite added." : "Favorite removed.";
@@ -117,22 +117,22 @@ public class ProblemFacade {
         return problemLikesService.count(problemService.getProblem(problemId));
     }
 
-    public boolean checkProblemLike(final Long problemId, final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public boolean checkProblemLike(final Long problemId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
 
         return problemLikesService.isLiked(member, problemService.getProblem(problemId));
     }
 
-    public List<ProblemLikeResponse> getUserLikedProblems(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public List<ProblemLikeResponse> getUserLikedProblems(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
 
         return problemLikesService.findLikedProblems(member).stream()
                 .map(ProblemLikeResponse::from)
                 .toList();
     }
 
-    public List<MyProblemResponse> getMyProblems(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public List<MyProblemResponse> getMyProblems(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
 
         return problemGenerationService.findGeneratedBy(member).stream()
                 .map(MyProblemResponse::from)

@@ -36,14 +36,14 @@ public class ReviewFacade {
         return toReviewResponses(reviewService.findByProblem(problem));
     }
 
-    public List<ReviewResponse> findByProblemIdMemberIdReview(final Long problemId, final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public List<ReviewResponse> findByProblemIdMemberIdReview(final Long problemId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(problemId);
         return toReviewResponses(reviewService.findByProblemAndMember(problem, member));
     }
 
-    public List<ReviewResponse> findByMemberIdReview(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public List<ReviewResponse> findByMemberIdReview(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         return toReviewResponses(reviewService.findByMember(member));
     }
 
@@ -51,25 +51,25 @@ public class ReviewFacade {
         return ReviewResponse.from(reviewService.getById(reviewId));
     }
 
-    public List<SolvedProblemResponse> findSolvedProblems(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public List<SolvedProblemResponse> findSolvedProblems(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         return toSolvedProblemResponses(reviewService.findSolvedProblems(member));
     }
 
-    public List<SolvedProblemResponse> findWrongProblems(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public List<SolvedProblemResponse> findWrongProblems(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         return toSolvedProblemResponses(reviewService.findWrongProblems(member));
     }
 
-    public List<ActivityHistoryResponse> getActivityHistory(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public List<ActivityHistoryResponse> getActivityHistory(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         return reviewService.getActivityHistory(member).stream()
                 .map(ActivityHistoryResponse::from)
                 .toList();
     }
 
-    public MyPageStatisticsResponse getStatistics(final String memberId) {
-        Member member = memberService.findByLoginId(memberId);
+    public MyPageStatisticsResponse getStatistics(final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
         return MyPageStatisticsResponse.from(reviewService.getStatistics(member));
     }
 

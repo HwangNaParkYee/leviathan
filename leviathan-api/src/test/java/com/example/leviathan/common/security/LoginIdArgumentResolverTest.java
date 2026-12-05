@@ -24,12 +24,12 @@ class LoginIdArgumentResolverTest {
     }
 
     @Test
-    @DisplayName("인증된 사용자의 memberId를 반환한다")
+    @DisplayName("인증된 사용자의 회원 PK를 반환한다")
     void resolve_Authenticated() {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
-                "testUser", null, List.of(new SimpleGrantedAuthority("ROLE_MEMBER"))));
+                1L, null, List.of(new SimpleGrantedAuthority("ROLE_MEMBER"))));
 
-        assertEquals("testUser", resolver.resolveArgument(null, null, null, null));
+        assertEquals(1L, resolver.resolveArgument(null, null, null, null));
     }
 
     @Test

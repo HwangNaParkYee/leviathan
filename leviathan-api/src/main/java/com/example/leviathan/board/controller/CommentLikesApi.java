@@ -18,7 +18,7 @@ public interface CommentLikesApi {
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 댓글 (B-40402)", content = @Content)
 	ResponseEntity<LeviathanResponse<Boolean>> toggleCommentLike(
 			@Parameter(description = "댓글 ID") @PathVariable final Long commentId,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "댓글 좋아요 수 조회")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
@@ -31,5 +31,5 @@ public interface CommentLikesApi {
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 회원 (M-40401) 또는 댓글 (B-40402)", content = @Content)
 	ResponseEntity<LeviathanResponse<Boolean>> toggleLikeCheck(
 			@Parameter(description = "댓글 ID") @PathVariable final Long commentId,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 }

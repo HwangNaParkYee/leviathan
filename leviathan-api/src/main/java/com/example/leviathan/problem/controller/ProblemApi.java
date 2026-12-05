@@ -27,7 +27,7 @@ public interface ProblemApi {
 	@ApiResponse(responseCode = "200", description = "등록 성공")
 	ResponseEntity<LeviathanResponse<Void>> saveProblem(
 			@RequestBody final SaveProblemRequest dto,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "문제 단건 조회", description = "문제 ID로 조회합니다.")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
@@ -45,32 +45,32 @@ public interface ProblemApi {
 	@ApiResponse(responseCode = "401", description = "본인이 생성한 문제가 아님 (P-40101)", content = @Content)
 	ResponseEntity<LeviathanResponse<Void>> updateProblem(
 			@RequestBody final UpdateProblemRequest dto,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "문제 풀이 세션 시작", description = "문제 환경 컨테이너를 새로 만듭니다. 이미 세션이 있으면 지우고 다시 만듭니다. 세션은 30분 뒤 자동으로 종료됩니다.")
 	@ApiResponse(responseCode = "200", description = "세션 시작 성공")
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 문제 (P-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<Void>> startProblem(
 			@Parameter(description = "문제 ID") @PathVariable final Long problemId,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "문제 풀이 세션 종료")
 	@ApiResponse(responseCode = "200", description = "세션 종료 성공")
-	ResponseEntity<LeviathanResponse<Void>> stopProblem(@Parameter(hidden = true) @LoginId final String memberId);
+	ResponseEntity<LeviathanResponse<Void>> stopProblem(@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "명령어 실행", description = "세션 컨테이너에서 명령어를 실행하고 결과를 반환합니다. 채점하지 않습니다.")
 	@ApiResponse(responseCode = "200", description = "실행 결과")
 	@ApiResponse(responseCode = "404", description = "실행 중인 세션 없음 (P-40405)", content = @Content)
 	ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(
 			@RequestBody final SubmitProblemRequest dto,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "답안 제출", description = "세션 컨테이너에서 채점하고 제출 기록을 남깁니다.")
 	@ApiResponse(responseCode = "200", description = "채점 결과")
 	@ApiResponse(responseCode = "404", description = "실행 중인 세션 없음 (P-40405)", content = @Content)
 	ResponseEntity<LeviathanResponse<String>> submitProblem(
 			@RequestBody final SubmitProblemRequest dto,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "문제 ID 전체 조회")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
@@ -80,5 +80,5 @@ public interface ProblemApi {
 	@ApiResponse(responseCode = "200", description = "조회 성공")
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 회원 (M-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<List<MyProblemResponse>>> getMyProblems(
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 }

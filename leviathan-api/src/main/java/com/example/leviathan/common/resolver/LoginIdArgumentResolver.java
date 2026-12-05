@@ -16,14 +16,14 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 public class LoginIdArgumentResolver implements HandlerMethodArgumentResolver {
 
     @Override
-    public boolean supportsParameter(MethodParameter parameter) {
+    public boolean supportsParameter(final MethodParameter parameter) {
         return parameter.hasParameterAnnotation(LoginId.class)
-                && String.class.equals(parameter.getParameterType());
+                && Long.class.equals(parameter.getParameterType());
     }
 
     @Override
-    public Object resolveArgument(MethodParameter parameter, ModelAndViewContainer mavContainer,
-                                  NativeWebRequest webRequest, WebDataBinderFactory binderFactory) {
+    public Object resolveArgument(final MethodParameter parameter, final ModelAndViewContainer mavContainer,
+                                  final NativeWebRequest webRequest, final WebDataBinderFactory binderFactory) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated()
@@ -31,6 +31,10 @@ public class LoginIdArgumentResolver implements HandlerMethodArgumentResolver {
             throw new UnauthorizedException("로그인이 필요합니다.");
         }
 
-        return authentication.getName();
+        if (!(authentication.getPrincipal() instanceof Long memberId)) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+
+        return memberId;
     }
 }

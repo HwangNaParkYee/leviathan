@@ -33,9 +33,10 @@ class MemberServiceTest {
         when(memberRepository.existsByMemberId("testUser")).thenReturn(false);
         when(memberRepository.save(any(Member.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Member member = memberService.register("testUser", "encrypted");
+        Member member = memberService.register("test@test.com", "testUser", "encrypted", "tester", "school");
 
         assertEquals("testUser", member.getMemberId());
+        assertEquals("test@test.com", member.getEmail());
         assertEquals("encrypted", member.getPassword());
         assertFalse(member.isAdmin());
     }
@@ -45,7 +46,8 @@ class MemberServiceTest {
     void register_Fail_Duplicate() {
         when(memberRepository.existsByMemberId("duplicateUser")).thenReturn(true);
 
-        MemberException e = assertThrows(MemberException.class, () -> memberService.register("duplicateUser", "encrypted"));
+        MemberException e = assertThrows(MemberException.class,
+                () -> memberService.register("test@test.com", "duplicateUser", "encrypted", "tester", "school"));
 
         assertEquals(MemberErrorCode.MEMBER_ALREADY_REGISTERED, e.getErrorCode());
         verify(memberRepository, never()).save(any());
@@ -62,11 +64,24 @@ class MemberServiceTest {
     }
 
     @Test
-    @DisplayName("없는 회원은 삭제하지 않는다")
-    void delete_NotFound() {
+    @DisplayName("없는 회원을 조회하면 MEMBER_NOT_FOUND")
+    void getMemberId_NotFound() {
         when(memberRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertFalse(memberService.delete(1L));
-        verify(memberRepository, never()).deleteById(any());
+        MemberException e = assertThrows(MemberException.class, () -> memberService.getMemberId(1L));
+
+        assertEquals(MemberErrorCode.MEMBER_NOT_FOUND, e.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("이미 탈퇴한 회원은 다시 탈퇴할 수 없다")
+    void withDraw_Twice() {
+        Member member = Member.create("test@test.com", "testUser", "encrypted", "tester", "school");
+
+        memberService.withDraw(member);
+        MemberException e = assertThrows(MemberException.class, () -> memberService.withDraw(member));
+
+        assertNotNull(member.getDeletedAt());
+        assertEquals(MemberErrorCode.MEMBER_ALREADY_WITHDRAW, e.getErrorCode());
     }
 }

@@ -33,8 +33,8 @@ public class ProblemQuestionFacade {
     private final MemberService memberService;
 
     @Transactional
-    public SaveArticleResponse saveArticle(final String memberId, final SaveArticleRequest dto) {
-        Member member = memberService.findByLoginId(memberId);
+    public SaveArticleResponse saveArticle(final Long memberId, final SaveArticleRequest dto) {
+        Member member = memberService.getMemberId(memberId);
 
         Problem problem = dto.problemId() == null ? null : problemService.getProblem(dto.problemId());
 
@@ -44,14 +44,14 @@ public class ProblemQuestionFacade {
     }
 
     @Transactional
-    public void deleteArticle(final String memberId, final Long articleId) {
-        Member member = memberService.findByLoginId(memberId);
+    public void deleteArticle(final Long memberId, final Long articleId) {
+        Member member = memberService.getMemberId(memberId);
         problemQuestionService.delete(articleId, member);
     }
 
     @Transactional
-    public void updateArticle(final String memberId, final UpdateArticleRequest dto, final Long articleId) {
-        Member member = memberService.findByLoginId(memberId);
+    public void updateArticle(final Long memberId, final UpdateArticleRequest dto, final Long articleId) {
+        Member member = memberService.getMemberId(memberId);
 
         problemQuestionService.update(articleId, member, dto.title(), dto.content(), dto.code());
     }

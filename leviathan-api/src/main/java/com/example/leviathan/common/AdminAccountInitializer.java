@@ -21,7 +21,7 @@ public class AdminAccountInitializer implements CommandLineRunner {
     private String adminPassword;
 
     @Override
-    public void run(String... args) {
+    public void run(final String... args) {
         if (memberService.registerAdminIfAbsent(adminMemberId, passwordEncoder.encode(adminPassword))) {
             System.out.println("✅ 관리자 계정 자동 생성 완료: " + adminMemberId);
         } else {

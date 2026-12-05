@@ -1,18 +1,18 @@
 package com.example.leviathan.member.db.repository;
 
 import com.example.leviathan.member.db.entity.Member;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface MemberRepository {
+public interface MemberRepository extends JpaRepository<Member, Long> {
+    boolean existsByMemberId(final String memberId);
 
-    Member save(Member member);
+	Optional<Member> findByMemberId(final String memberId);
 
-    Optional<Member> findById(Long id);
+	Optional<Member> findByMemberUuid(final String memberUuid);
 
-    void deleteById(Long id);
+	Optional<Member> findByEmail(final String email);
 
-    boolean existsByMemberId(String memberId);
-
-    Member findByMemberId(String memberId);
+	boolean existsByEmail(final String email);
 }

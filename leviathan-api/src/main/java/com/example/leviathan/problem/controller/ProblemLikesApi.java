@@ -21,7 +21,7 @@ public interface ProblemLikesApi {
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 문제 (P-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<String>> toggleProblemLike(
 			@Parameter(description = "문제 ID") @PathVariable final Long problemId,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "문제 좋아요 수 조회")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
@@ -34,11 +34,11 @@ public interface ProblemLikesApi {
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 회원 (M-40401) 또는 문제 (P-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<Boolean>> checkProblemLike(
 			@Parameter(description = "문제 ID") @PathVariable final Long problemId,
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "내가 좋아요한 문제 조회")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 회원 (M-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<List<ProblemLikeResponse>>> getUserLikedProblems(
-			@Parameter(hidden = true) @LoginId final String memberId);
+			@Parameter(hidden = true) @LoginId final Long memberId);
 }

@@ -1,19 +1,21 @@
 package com.example.leviathan.member.facade;
 
-import com.example.leviathan.common.JwtUtility;
+import com.example.leviathan.auth.exception.AuthErrorCode;
+import com.example.leviathan.auth.exception.AuthException;
+import com.example.leviathan.auth.service.JwtTokenService;
+import com.example.leviathan.auth.service.RefreshTokenStoreService;
+import com.example.leviathan.auth.service.jwt.AuthToken;
 import com.example.leviathan.member.controller.request.LoginRequest;
 import com.example.leviathan.member.controller.request.SignUpRequest;
 import com.example.leviathan.member.db.entity.Member;
 import com.example.leviathan.member.exception.MemberErrorCode;
 import com.example.leviathan.member.exception.MemberException;
+import com.example.leviathan.member.facade.response.MeResponse;
 import com.example.leviathan.member.service.MemberService;
-import com.example.leviathan.member.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -21,41 +23,73 @@ import java.time.LocalDateTime;
 public class MemberFacade {
 
     private final MemberService memberService;
-    private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
-    private final JwtUtility jwtUtility;
+    private final JwtTokenService jwtTokenService;
+    private final RefreshTokenStoreService refreshTokenStoreService;
 
     @Transactional
-    public void signUp(SignUpRequest dto) {
-        memberService.register(dto.memberId(), passwordEncoder.encode(dto.password()));
+    public void signUp(final SignUpRequest dto) {
+        memberService.register(dto.email(), dto.memberId(), passwordEncoder.encode(dto.password()), dto.name(), dto.schoolName());
     }
 
-    @Transactional
-    public String login(LoginRequest dto) {
-        Member member = memberService.findByLoginId(dto.memberId());
+    public AuthToken login(final LoginRequest dto) {
+        Member member = findLoginMember(dto.memberId());
 
-        if (member == null || !passwordEncoder.matches(dto.password(), member.getPassword())) {
+        if (member.getDeletedAt() != null || !passwordEncoder.matches(dto.password(), member.getPassword())) {
             throw new MemberException(MemberErrorCode.LOGIN_FAILED);
         }
 
-        String accessToken = jwtUtility.generateToken(dto.memberId(), member.getRole());
-        String refreshToken = jwtUtility.generateRefreshToken(dto.memberId());
+        return issueTokens(member);
+    }
 
-        refreshTokenService.issue(member, refreshToken, LocalDateTime.now().plus(JwtUtility.REFRESH_TOKEN_VALIDITY));
+    public AuthToken reissue(final String refreshToken) {
+        String memberUuid = jwtTokenService.parseMemberUuidFromRefreshToken(refreshToken);
 
-        return accessToken;
+        if (!jwtTokenService.isTokenEqual(refreshToken, refreshTokenStoreService.get(memberUuid))) {
+            refreshTokenStoreService.delete(memberUuid);
+            throw new AuthException(AuthErrorCode.INVALID_TOKEN);
+        }
+
+        Member member = memberService.getMemberUuid(memberUuid);
+        if (member.getDeletedAt() != null) {
+            throw new AuthException(AuthErrorCode.INVALID_TOKEN);
+        }
+
+        return issueTokens(member);
+    }
+
+    public void logout(final Long memberId) {
+        refreshTokenStoreService.delete(memberService.getMemberId(memberId).getMemberUuid());
     }
 
     @Transactional
-    public void deleteMember(Long memberId) {
-        if (!memberService.delete(memberId)) {
-            throw new MemberException(MemberErrorCode.MEMBER_NOT_FOUND);
+    public void deleteMember(final Long targetMemberId, final Long memberId) {
+        Member requester = memberService.getMemberId(memberId);
+        Member target = memberService.getMemberId(targetMemberId);
+
+        if (!requester.isAdmin() && !requester.isSameMember(target)) {
+            throw new MemberException(MemberErrorCode.MEMBER_ACCESS_DENIED);
+        }
+
+        memberService.withDraw(target);
+        refreshTokenStoreService.delete(target.getMemberUuid());
+    }
+
+    public MeResponse me(final Long memberId) {
+        return new MeResponse(memberService.getMemberId(memberId).getMemberId());
+    }
+
+    private Member findLoginMember(final String loginId) {
+        try {
+            return memberService.getMemberLoginId(loginId);
+        } catch (MemberException e) {
+            throw new MemberException(MemberErrorCode.LOGIN_FAILED);
         }
     }
 
-    @Transactional
-    public int logout(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
-        return refreshTokenService.revoke(member);
+    private AuthToken issueTokens(final Member member) {
+        AuthToken authToken = jwtTokenService.generateTokens(member.getMemberUuid());
+        refreshTokenStoreService.store(member.getMemberUuid(), authToken.refreshToken());
+        return authToken;
     }
 }

@@ -23,19 +23,19 @@ public class CommentController implements CommentApi {
 
     @Override
     @PostMapping("/save")
-    public ResponseEntity<LeviathanResponse<SaveCommentResponse>> saveComment(@RequestBody final SaveCommentRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<SaveCommentResponse>> saveComment(@RequestBody final SaveCommentRequest dto, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentFacade.saveComment(dto, memberId)));
     }
 
     @Override
     @PutMapping("/update/{commentId}")
-    public ResponseEntity<LeviathanResponse<UpdateCommentResponse>> updateComment(@PathVariable final Long commentId, @RequestBody final UpdateCommentRequest dto, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<UpdateCommentResponse>> updateComment(@PathVariable final Long commentId, @RequestBody final UpdateCommentRequest dto, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentFacade.updateComment(commentId, dto, memberId)));
     }
 
     @Override
     @DeleteMapping("/delete/{commentId}")
-    public ResponseEntity<LeviathanResponse<Void>> deleteComment(@PathVariable final Long commentId, @LoginId final String memberId) {
+    public ResponseEntity<LeviathanResponse<Void>> deleteComment(@PathVariable final Long commentId, @LoginId final Long memberId) {
         problemQuestionCommentFacade.deleteComment(commentId, memberId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }

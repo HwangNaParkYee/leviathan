@@ -39,7 +39,7 @@ class ProblemQuestionTest {
     }
 
     private Member memberWithId(final Long id) {
-        Member member = new Member("user" + id, "encrypted");
+        Member member = Member.create("user" + id + "@test.com", "user" + id, "encrypted", "user" + id, null);
         ReflectionTestUtils.setField(member, "id", id);
         return member;
     }

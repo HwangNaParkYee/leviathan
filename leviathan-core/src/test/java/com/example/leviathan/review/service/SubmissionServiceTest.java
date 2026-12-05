@@ -34,7 +34,7 @@ class SubmissionServiceTest {
     private SubmissionService submissionService;
 
     private final Problem problem = Problem.create(null, "title", "question", "hint", 1);
-    private final Member member = new Member("testUser", "encrypted");
+    private final Member member = Member.create("test@test.com", "testUser", "encrypted", "tester", null);
 
     @Test
     @DisplayName("채점 결과가 정답(exit code 3)이면 정답 제출 기록을 저장한다")
