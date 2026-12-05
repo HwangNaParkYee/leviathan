@@ -2,6 +2,7 @@ package com.example.leviathan.member.facade;
 
 import com.example.leviathan.auth.exception.AuthErrorCode;
 import com.example.leviathan.auth.exception.AuthException;
+import com.example.leviathan.auth.service.AuthService;
 import com.example.leviathan.auth.service.JwtTokenService;
 import com.example.leviathan.auth.service.RefreshTokenStoreService;
 import com.example.leviathan.auth.service.jwt.AuthToken;
@@ -28,6 +29,9 @@ import static org.mockito.Mockito.*;
 class MemberFacadeTest {
 
     @Mock
+    private AuthService authService;
+
+    @Mock
     private MemberService memberService;
 
     @Mock
@@ -50,7 +54,21 @@ class MemberFacadeTest {
 
         memberFacade.signUp(dto);
 
+        verify(authService).validateCondition("password123", "testUser", "test@test.com");
         verify(memberService).register("test@test.com", "testUser", "encrypted", "tester", "school");
+    }
+
+    @Test
+    @DisplayName("가입 조건 검증에 실패하면 등록하지 않는다")
+    void signUp_Fail_Validation() {
+        SignUpRequest dto = new SignUpRequest("test@test.com", "testUser", "1234", "tester", "school");
+        doThrow(new AuthException(AuthErrorCode.INVALID_PASSWORD_FORMAT))
+                .when(authService).validateCondition("1234", "testUser", "test@test.com");
+
+        AuthException e = assertThrows(AuthException.class, () -> memberFacade.signUp(dto));
+
+        assertEquals(AuthErrorCode.INVALID_PASSWORD_FORMAT, e.getErrorCode());
+        verify(memberService, never()).register(any(), any(), any(), any(), any());
     }
 
     @Test
