@@ -2,6 +2,7 @@ package com.example.leviathan.member.facade;
 
 import com.example.leviathan.auth.exception.AuthErrorCode;
 import com.example.leviathan.auth.exception.AuthException;
+import com.example.leviathan.auth.service.AuthService;
 import com.example.leviathan.auth.service.JwtTokenService;
 import com.example.leviathan.auth.service.RefreshTokenStoreService;
 import com.example.leviathan.auth.service.jwt.AuthToken;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class MemberFacade {
 
+    private final AuthService authService;
     private final MemberService memberService;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenService jwtTokenService;
@@ -29,6 +31,7 @@ public class MemberFacade {
 
     @Transactional
     public void signUp(final SignUpRequest dto) {
+        authService.validateCondition(dto.password(), dto.memberId(), dto.email());
         memberService.register(dto.email(), dto.memberId(), passwordEncoder.encode(dto.password()), dto.name(), dto.schoolName());
     }
 

@@ -20,7 +20,8 @@ public interface MemberApi {
 
 	@Operation(summary = "회원가입")
 	@ApiResponse(responseCode = "200", description = "가입 성공")
-	@ApiResponse(responseCode = "409", description = "이미 사용 중인 회원 ID (M-40902)", content = @Content)
+	@ApiResponse(responseCode = "400", description = "비밀번호 형식 오류 (A-400203)", content = @Content)
+	@ApiResponse(responseCode = "409", description = "이미 사용 중인 회원 ID 또는 이메일 (A-409206)", content = @Content)
 	ResponseEntity<LeviathanResponse<Void>> signUp(@RequestBody final SignUpRequest dto);
 
 	@Operation(summary = "회원 탈퇴", description = "본인 또는 관리자만 탈퇴 처리할 수 있습니다.")
