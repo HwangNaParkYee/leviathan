@@ -1,9 +1,10 @@
 package com.example.leviathan.review.service;
 
 import com.example.leviathan.member.db.entity.Member;
-import com.example.leviathan.problem.model.ExecutionResult;
+import com.example.leviathan._common.service.response.ExecutionResponse;
 import com.example.leviathan.problem.db.entity.Problem;
-import com.example.leviathan.problem.port.ProblemExecutor;
+import com.example.leviathan._common.service.ProblemExecutionService;
+import com.example.leviathan.problem.service.ProblemVerificationService;
 import com.example.leviathan.review.db.entity.Review;
 import com.example.leviathan.review.db.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,16 +15,26 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class SubmissionService {
 
-    private final ProblemExecutor problemExecutor;
+    private final ProblemExecutionService problemExecutionService;
     private final ReviewRepository reviewRepository;
+    private final ProblemVerificationService problemVerificationService;
 
-    public ExecutionResult run(Problem problem, String command) {
-        return problemExecutor.run(problem, command);
+    public void start(final Member member, final Problem problem) {
+        problemExecutionService.start(member.getId(), problem.getId());
+    }
+
+    public void stop(final Member member) {
+        problemExecutionService.stop(member.getId());
+    }
+
+    public ExecutionResponse run(final Member member, final Problem problem, final String command) {
+        return problemExecutionService.run(member.getId(), problem.getId(), command);
     }
 
     @Transactional
-    public Review submit(Member member, Problem problem, String answer) {
-        ExecutionResult result = problemExecutor.judge(problem, answer);
+    public Review submit(final Member member, final Problem problem, final String answer) {
+        String verifyScript = problemVerificationService.getScript(problem);
+        ExecutionResponse result = problemExecutionService.judge(member.getId(), problem.getId(), verifyScript);
         return reviewRepository.save(Review.submit(problem, member, answer, result.isCorrect()));
     }
 }

@@ -2,6 +2,7 @@ package com.example.leviathan.review.db.entity;
 
 import com.example.leviathan.member.db.entity.Member;
 import com.example.leviathan.problem.db.entity.Problem;
+import com.example.leviathan.review.db.enums.AnswerVisibility;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -35,15 +36,28 @@ public class Review {
 
     private Long isRight;
 
-    public Review(Problem problemId, Member memberId, String answer, Long isRight) {
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AnswerVisibility visibility;
+
+    public Review(final Problem problemId, final Member memberId, final String answer, final Long isRight) {
         this.memberId = memberId;
         this.problemId = problemId;
         this.answer = answer;
         this.createDate = LocalDateTime.now();
         this.isRight = isRight;
+        this.visibility = AnswerVisibility.PRIVATE;
     }
 
-    public static Review submit(Problem problem, Member member, String answer, boolean correct) {
+    public void changeVisibility(final AnswerVisibility visibility) {
+        this.visibility = visibility;
+    }
+
+    public boolean isAnswerPublic() {
+        return visibility.allows(isCorrect());
+    }
+
+    public static Review submit(final Problem problem, final Member member, final String answer, final boolean correct) {
         return new Review(problem, member, answer, correct ? RIGHT : WRONG);
     }
 
@@ -51,7 +65,7 @@ public class Review {
         return RIGHT.equals(isRight);
     }
 
-    public static double correctRate(long totalSubmissions, long correctSubmissions) {
+    public static double correctRate(final long totalSubmissions, final long correctSubmissions) {
         if (totalSubmissions == 0) {
             return 0.0;
         }

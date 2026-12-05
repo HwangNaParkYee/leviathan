@@ -1,6 +1,6 @@
 package com.example.leviathan.board.controller;
 
-import com.example.leviathan.board.facade.CommentLikesFacade;
+import com.example.leviathan.board.facade.ProblemQuestionCommentLikesFacade;
 import com.example.leviathan.common.LeviathanResponse;
 import com.example.leviathan.common.annotation.LoginId;
 import lombok.RequiredArgsConstructor;
@@ -12,23 +12,23 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class CommentLikesController implements CommentLikesApi {
 
-    private final CommentLikesFacade commentLikesFacade;
+    private final ProblemQuestionCommentLikesFacade problemQuestionCommentLikesFacade;
 
     @Override
     @PostMapping("/{commentId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> toggleCommentLike(@PathVariable Long commentId, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(commentLikesFacade.toggleCommentLike(commentId, loginId)));
+    public ResponseEntity<LeviathanResponse<Boolean>> toggleCommentLike(@PathVariable final Long commentId, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentLikesFacade.toggleCommentLike(commentId, memberId)));
     }
 
     @Override
     @GetMapping("/count/{commentId}")
-    public ResponseEntity<LeviathanResponse<Long>> getCommentLikeCount(@PathVariable Long commentId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(commentLikesFacade.getCommentLikeCount(commentId)));
+    public ResponseEntity<LeviathanResponse<Long>> getCommentLikeCount(@PathVariable final Long commentId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentLikesFacade.getCommentLikeCount(commentId)));
     }
 
     @Override
     @GetMapping("/likeCheck/{commentId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> toggleLikeCheck(@PathVariable Long commentId, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(commentLikesFacade.toggleLikeCheck(commentId, loginId)));
+    public ResponseEntity<LeviathanResponse<Boolean>> toggleLikeCheck(@PathVariable final Long commentId, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentLikesFacade.toggleLikeCheck(commentId, memberId)));
     }
 }

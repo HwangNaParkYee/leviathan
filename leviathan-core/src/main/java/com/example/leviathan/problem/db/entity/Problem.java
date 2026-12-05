@@ -1,62 +1,66 @@
 package com.example.leviathan.problem.db.entity;
 
-import com.example.leviathan.problem.model.GeneratedProblem;
+import com.example.leviathan._common.domain.BaseTimeEntity;
+import com.example.leviathan.member.db.entity.Member;
+import com.example.leviathan._common.service.response.GeneratedProblemResponse;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
+
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Problem {
+public class Problem extends BaseTimeEntity {
 
-    @Id @GeneratedValue
-    private Long id;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "member_id")
+	private Member member;
 
-    @Column(unique = true)  // 유니크 제약 조건 추가
-    private Long number;
+	@Column(nullable = false)
     private String title;
+
     @Column(name = "question", columnDefinition = "TEXT")
-    private String question;
+    private String content;
+
     private String hint;
+
+	@Column(nullable = false)
     private int lv;
 
-    public Problem(Long number, String title, String question, String hint, int lv) {
-        this.number = number;
+	private Instant deletedAt;
+
+    private Problem(final Member member, final String title, final String content, final String hint, final int lv) {
+		this.member = member;
         this.title = title;
-        this.question = question;
+        this.content = content;
         this.hint = hint;
         this.lv = lv;
     }
 
-    public static Problem fromGenerated(GeneratedProblem generated) {
-        return new Problem(null, generated.getTitle(), generated.getQuestion(), generated.getHint(), generated.getLevel());
+	public static Problem create(final Member member, final String title, final String question, final String hint, final int lv) {
+		return new Problem(member, title, question, hint, lv);
+	}
+
+    public static Problem fromGenerated(final GeneratedProblemResponse generated, final Member member) {
+        return new Problem(member, generated.getTitle(), generated.getQuestion(), generated.getHint(), generated.getLevel());
     }
 
-    // id를 number에 복사
-    public void assignNumberFromId() {
-        this.number = this.id;
+    public void update(final String title, final String content, final String hint, final int lv) {
+		this.title = title;
+		this.content = content;
+		this.hint = hint;
+		this.lv = lv;
     }
 
-    // 값이 null이 아니면 필드 업데이트
-    public void update(Long number, String title, String question, String hint, int lv) {
-        if (number != null) {
-            this.number = number;
-        }
-        if (title != null) {
-            this.title = title;
-        }
-        if (question != null) {
-            this.question = question;
-        }
-        if (hint != null) {
-            this.hint = hint;
-        }
-        this.lv = lv;
-    }
+	public boolean isCreatedBy(final Member member) {
+		return this.member != null && this.member.isSameMember(member);
+	}
+
+	public void deleteProblem() {
+		deletedAt = Instant.now();
+	}
 }

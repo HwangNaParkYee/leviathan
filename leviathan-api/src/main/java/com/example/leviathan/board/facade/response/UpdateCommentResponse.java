@@ -1,6 +1,6 @@
 package com.example.leviathan.board.facade.response;
 
-import com.example.leviathan.board.db.entity.Comment;
+import com.example.leviathan.board.db.entity.ProblemQuestionComment;
 
 import java.time.Instant;
 
@@ -11,13 +11,13 @@ public record UpdateCommentResponse(
         String memberId,
         Instant updatedAt
 ) {
-    public static UpdateCommentResponse from(final Comment comment) {
+    public static UpdateCommentResponse from(final ProblemQuestionComment problemQuestionComment) {
         return new UpdateCommentResponse(
-                comment.getId(),
-                comment.getArticleId().getId(),
-                comment.getContent(),
-                comment.getMemberId().getMemberId(),
-                comment.getUpdatedAt()
+                problemQuestionComment.getId(),
+                problemQuestionComment.getProblemQuestionId().getId(),
+                problemQuestionComment.getContent(),
+                problemQuestionComment.getMemberId().getMemberId(),
+                problemQuestionComment.getUpdatedAt()
         );
     }
 }

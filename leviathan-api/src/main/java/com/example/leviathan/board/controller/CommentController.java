@@ -2,7 +2,7 @@ package com.example.leviathan.board.controller;
 
 import com.example.leviathan.board.controller.request.SaveCommentRequest;
 import com.example.leviathan.board.controller.request.UpdateCommentRequest;
-import com.example.leviathan.board.facade.CommentFacade;
+import com.example.leviathan.board.facade.ProblemQuestionCommentFacade;
 import com.example.leviathan.board.facade.response.FindByArticleIdCommentResponse;
 import com.example.leviathan.board.facade.response.SaveCommentResponse;
 import com.example.leviathan.board.facade.response.UpdateCommentResponse;
@@ -19,30 +19,30 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CommentController implements CommentApi {
 
-    private final CommentFacade commentFacade;
+    private final ProblemQuestionCommentFacade problemQuestionCommentFacade;
 
     @Override
     @PostMapping("/save")
-    public ResponseEntity<LeviathanResponse<SaveCommentResponse>> saveComment(@RequestBody SaveCommentRequest dto, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(commentFacade.saveComment(dto, loginId)));
+    public ResponseEntity<LeviathanResponse<SaveCommentResponse>> saveComment(@RequestBody final SaveCommentRequest dto, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentFacade.saveComment(dto, memberId)));
     }
 
     @Override
     @PutMapping("/update/{commentId}")
-    public ResponseEntity<LeviathanResponse<UpdateCommentResponse>> updateComment(@PathVariable Long commentId, @RequestBody UpdateCommentRequest dto, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(commentFacade.updateComment(commentId, dto, loginId)));
+    public ResponseEntity<LeviathanResponse<UpdateCommentResponse>> updateComment(@PathVariable final Long commentId, @RequestBody final UpdateCommentRequest dto, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentFacade.updateComment(commentId, dto, memberId)));
     }
 
     @Override
     @DeleteMapping("/delete/{commentId}")
-    public ResponseEntity<LeviathanResponse<Void>> deleteComment(@PathVariable Long commentId, @LoginId String loginId) {
-        commentFacade.deleteComment(commentId, loginId);
+    public ResponseEntity<LeviathanResponse<Void>> deleteComment(@PathVariable final Long commentId, @LoginId final String memberId) {
+        problemQuestionCommentFacade.deleteComment(commentId, memberId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @GetMapping("/article/{articleId}")
-    public ResponseEntity<LeviathanResponse<List<FindByArticleIdCommentResponse>>> getCommentsByArticleId(@PathVariable Long articleId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(commentFacade.getCommentsByArticleId(articleId)));
+    public ResponseEntity<LeviathanResponse<List<FindByArticleIdCommentResponse>>> getCommentsByArticleId(@PathVariable final Long articleId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionCommentFacade.getCommentsByArticleId(articleId)));
     }
 }

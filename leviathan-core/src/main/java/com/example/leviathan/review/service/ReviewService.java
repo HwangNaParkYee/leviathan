@@ -28,24 +28,23 @@ public class ReviewService {
         return reviewRepository.findAll();
     }
 
-    public Review getById(Long reviewId) {
+    public Review getById(final Long reviewId) {
         return reviewRepository.findById(reviewId).orElseThrow(() -> new ReviewException(ReviewErrorCode.REVIEW_NOT_FOUND));
     }
 
-    public List<Review> findByProblem(Problem problem) {
+    public List<Review> findByProblem(final Problem problem) {
         return reviewRepository.findByProblemId(problem);
     }
 
-    public List<Review> findByProblemAndMember(Problem problem, Member member) {
+    public List<Review> findByProblemAndMember(final Problem problem, final Member member) {
         return reviewRepository.findByProblemIdAndMemberId(problem, member);
     }
 
-    public List<Review> findByMember(Member member) {
+    public List<Review> findByMember(final Member member) {
         return reviewRepository.findByMemberId(member);
     }
 
-    public double correctRate(Problem problem) {
-        // 전체 제출 횟수
+    public double correctRate(final Problem problem) {
         long totalSubmissions = reviewRepository.countByProblemId(problem);
 
         long correctSubmissions = reviewRepository.countByProblemIdAndIsRight(problem, Review.RIGHT);
@@ -53,33 +52,26 @@ public class ReviewService {
         return Review.correctRate(totalSubmissions, correctSubmissions);
     }
 
-    //멤버 별로 맞은 문제 가져오기
-    public List<SolvedProblem> findSolvedProblems(Member member) {
+    public List<SolvedProblem> findSolvedProblems(final Member member) {
         return reviewRepository.findByMemberIdAndIsRight(member, Review.RIGHT).stream()
-                .map(review -> new SolvedProblem(
-                        review.getProblemId().getId(),
-                        review.getProblemId().getNumber()
-                ))
+                .map(review -> new SolvedProblem(review.getProblemId().getId()))
                 .distinct()
                 .toList();
     }
 
-    //멤버 별로 틀린 문제 가져오기
-    public List<SolvedProblem> findWrongProblems(Member member) {
+    public List<SolvedProblem> findWrongProblems(final Member member) {
         return reviewRepository.findWrongProblemsDetailedByMember(member);
     }
 
-    //잔디용
-    public List<DailyActivity> getActivityHistory(Member member) {
+    public List<DailyActivity> getActivityHistory(final Member member) {
         return reviewRepository.countSolvedProblemsPerDay(member).stream()
                 .map(row -> new DailyActivity(
-                        row[0].toString(),      // 날짜
-                        (Long) row[1]))         // 개수
+                        row[0].toString(),
+                        (Long) row[1]))
                 .toList();
     }
 
-    //총 푼 문제 갯수, 도전한 문제 갯수, 제출 횟수
-    public MemberStatistics getStatistics(Member member) {
+    public MemberStatistics getStatistics(final Member member) {
         return new MemberStatistics(
                 reviewRepository.countDistinctSolvedProblems(member),
                 reviewRepository.countDistinctTriedProblems(member),
@@ -87,11 +79,11 @@ public class ReviewService {
         );
     }
 
-    public ProblemStatistics getProblemStatistics(Problem problem) {
+    public ProblemStatistics getProblemStatistics(final Problem problem) {
         return new ProblemStatistics(
-                reviewRepository.countByProblemId(problem),                         // 총 제출 횟수
-                reviewRepository.countByProblemIdAndIsRight(problem, Review.RIGHT), // 정답 제출 횟수
-                reviewRepository.countUniqueCorrectUsersByProblem(problem)          // 문제를 맞힌 사용자 수
+                reviewRepository.countByProblemId(problem),
+                reviewRepository.countByProblemIdAndIsRight(problem, Review.RIGHT),
+                reviewRepository.countUniqueCorrectUsersByProblem(problem)
         );
     }
 }

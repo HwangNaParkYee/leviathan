@@ -29,55 +29,55 @@ public class ReviewController implements ReviewApi {
 
     @Override
     @GetMapping("/problem/{problemId}")
-    public ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByProblemId(@PathVariable Long problemId) {
+    public ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByProblemId(@PathVariable final Long problemId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByProblemIdReview(problemId)));
     }
 
     @Override
     @GetMapping("/problem_member/{problemId}")
-    public ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByProblemIdAndMemberId(@PathVariable Long problemId, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByProblemIdMemberIdReview(problemId, loginId)));
+    public ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByProblemIdAndMemberId(@PathVariable final Long problemId, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByProblemIdMemberIdReview(problemId, memberId)));
     }
 
     @Override
     @GetMapping("/member")
-    public ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByMemberId(@LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByMemberIdReview(loginId)));
+    public ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByMemberId(@LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByMemberIdReview(memberId)));
     }
 
     @Override
     @GetMapping("/detail/{detailId}")
-    public ResponseEntity<LeviathanResponse<ReviewResponse>> getReviewById(@PathVariable Long detailId) {
+    public ResponseEntity<LeviathanResponse<ReviewResponse>> getReviewById(@PathVariable final Long detailId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByReviewId(detailId)));
     }
 
     @Override
     @GetMapping("/my-page/solved-problems")
-    public ResponseEntity<LeviathanResponse<List<SolvedProblemResponse>>> getSolvedProblems(@LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findSolvedProblems(loginId)));
+    public ResponseEntity<LeviathanResponse<List<SolvedProblemResponse>>> getSolvedProblems(@LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findSolvedProblems(memberId)));
     }
 
     @Override
     @GetMapping("/my-page/wrong-problems")
-    public ResponseEntity<LeviathanResponse<List<SolvedProblemResponse>>> getWrongProblems(@LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findWrongProblems(loginId)));
+    public ResponseEntity<LeviathanResponse<List<SolvedProblemResponse>>> getWrongProblems(@LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findWrongProblems(memberId)));
     }
 
     @Override
     @GetMapping("/my-page/activity-history")
-    public ResponseEntity<LeviathanResponse<List<ActivityHistoryResponse>>> getActivityHistory(@LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.getActivityHistory(loginId)));
+    public ResponseEntity<LeviathanResponse<List<ActivityHistoryResponse>>> getActivityHistory(@LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.getActivityHistory(memberId)));
     }
 
     @Override
     @GetMapping("/my-page/statistics")
-    public ResponseEntity<LeviathanResponse<MyPageStatisticsResponse>> getStatistics(@LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.getStatistics(loginId)));
+    public ResponseEntity<LeviathanResponse<MyPageStatisticsResponse>> getStatistics(@LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.getStatistics(memberId)));
     }
 
     @Override
     @GetMapping("/problem-statistics/{problemId}")
-    public ResponseEntity<LeviathanResponse<ProblemStatisticsResponse>> getProblemStatistics(@PathVariable Long problemId) {
+    public ResponseEntity<LeviathanResponse<ProblemStatisticsResponse>> getProblemStatistics(@PathVariable final Long problemId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.getProblemStatistics(problemId)));
     }
 }

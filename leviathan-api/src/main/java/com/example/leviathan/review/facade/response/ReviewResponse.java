@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 public record ReviewResponse(
         Long id,
         Long problemId,
-        Long problemNumber,
         String memberId,
         String answer,
         LocalDateTime createDate,
@@ -17,7 +16,6 @@ public record ReviewResponse(
         return new ReviewResponse(
                 review.getId(),
                 review.getProblemId().getId(),
-                review.getProblemId().getNumber(),
                 review.getMemberId().getMemberId(),
                 review.getAnswer(),
                 review.getCreateDate(),

@@ -31,59 +31,59 @@ public class ReviewFacade {
         return toReviewResponses(reviewService.findAll());
     }
 
-    public List<ReviewResponse> findByProblemIdReview(Long problemId) {
-        Problem problem = problemService.getById(problemId);
+    public List<ReviewResponse> findByProblemIdReview(final Long problemId) {
+        Problem problem = problemService.getProblem(problemId);
         return toReviewResponses(reviewService.findByProblem(problem));
     }
 
-    public List<ReviewResponse> findByProblemIdMemberIdReview(Long problemId, String loginId) {
-        Member member = memberService.findByLoginId(loginId);
-        Problem problem = problemService.getById(problemId);
+    public List<ReviewResponse> findByProblemIdMemberIdReview(final Long problemId, final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
+        Problem problem = problemService.getProblem(problemId);
         return toReviewResponses(reviewService.findByProblemAndMember(problem, member));
     }
 
-    public List<ReviewResponse> findByMemberIdReview(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
+    public List<ReviewResponse> findByMemberIdReview(final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
         return toReviewResponses(reviewService.findByMember(member));
     }
 
-    public ReviewResponse findByReviewId(Long reviewId) {
+    public ReviewResponse findByReviewId(final Long reviewId) {
         return ReviewResponse.from(reviewService.getById(reviewId));
     }
 
-    public List<SolvedProblemResponse> findSolvedProblems(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
+    public List<SolvedProblemResponse> findSolvedProblems(final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
         return toSolvedProblemResponses(reviewService.findSolvedProblems(member));
     }
 
-    public List<SolvedProblemResponse> findWrongProblems(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
+    public List<SolvedProblemResponse> findWrongProblems(final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
         return toSolvedProblemResponses(reviewService.findWrongProblems(member));
     }
 
-    public List<ActivityHistoryResponse> getActivityHistory(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
+    public List<ActivityHistoryResponse> getActivityHistory(final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
         return reviewService.getActivityHistory(member).stream()
                 .map(ActivityHistoryResponse::from)
                 .toList();
     }
 
-    public MyPageStatisticsResponse getStatistics(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
+    public MyPageStatisticsResponse getStatistics(final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
         return MyPageStatisticsResponse.from(reviewService.getStatistics(member));
     }
 
-    public ProblemStatisticsResponse getProblemStatistics(Long problemId) {
-        return ProblemStatisticsResponse.from(reviewService.getProblemStatistics(problemService.getById(problemId)));
+    public ProblemStatisticsResponse getProblemStatistics(final Long problemId) {
+        return ProblemStatisticsResponse.from(reviewService.getProblemStatistics(problemService.getProblem(problemId)));
     }
 
-    private List<ReviewResponse> toReviewResponses(List<Review> reviews) {
+    private List<ReviewResponse> toReviewResponses(final List<Review> reviews) {
         return reviews.stream()
                 .map(ReviewResponse::from)
                 .toList();
     }
 
-    private List<SolvedProblemResponse> toSolvedProblemResponses(List<SolvedProblem> problems) {
+    private List<SolvedProblemResponse> toSolvedProblemResponses(final List<SolvedProblem> problems) {
         return problems.stream()
                 .map(SolvedProblemResponse::from)
                 .toList();

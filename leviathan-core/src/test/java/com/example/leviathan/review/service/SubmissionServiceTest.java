@@ -1,9 +1,10 @@
 package com.example.leviathan.review.service;
 
 import com.example.leviathan.member.db.entity.Member;
-import com.example.leviathan.problem.model.ExecutionResult;
+import com.example.leviathan._common.service.response.ExecutionResponse;
 import com.example.leviathan.problem.db.entity.Problem;
-import com.example.leviathan.problem.port.ProblemExecutor;
+import com.example.leviathan._common.service.ProblemExecutionService;
+import com.example.leviathan.problem.service.ProblemVerificationService;
 import com.example.leviathan.review.db.entity.Review;
 import com.example.leviathan.review.db.repository.ReviewRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -21,21 +22,25 @@ import static org.mockito.Mockito.*;
 class SubmissionServiceTest {
 
     @Mock
-    private ProblemExecutor problemExecutor;
+    private ProblemExecutionService problemExecutionService;
 
     @Mock
     private ReviewRepository reviewRepository;
 
+    @Mock
+    private ProblemVerificationService problemVerificationService;
+
     @InjectMocks
     private SubmissionService submissionService;
 
-    private final Problem problem = new Problem(1L, "title", "question", "hint", 1);
+    private final Problem problem = Problem.create(null, "title", "question", "hint", 1);
     private final Member member = new Member("testUser", "encrypted");
 
     @Test
     @DisplayName("채점 결과가 정답(exit code 3)이면 정답 제출 기록을 저장한다")
     void submit_Correct() {
-        when(problemExecutor.judge(problem, "touch a.txt")).thenReturn(new ExecutionResult(3, "", ""));
+        when(problemVerificationService.getScript(problem)).thenReturn("verify");
+        when(problemExecutionService.judge(member.getId(), problem.getId(), "verify")).thenReturn(new ExecutionResponse(3, "", ""));
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Review review = submissionService.submit(member, problem, "touch a.txt");
@@ -49,7 +54,8 @@ class SubmissionServiceTest {
     @Test
     @DisplayName("채점 결과가 오답이면 오답 제출 기록을 저장한다")
     void submit_Wrong() {
-        when(problemExecutor.judge(problem, "ls")).thenReturn(new ExecutionResult(1, "", ""));
+        when(problemVerificationService.getScript(problem)).thenReturn("verify");
+        when(problemExecutionService.judge(member.getId(), problem.getId(), "verify")).thenReturn(new ExecutionResponse(1, "", ""));
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Review review = submissionService.submit(member, problem, "ls");
@@ -60,11 +66,21 @@ class SubmissionServiceTest {
     @Test
     @DisplayName("실행만 할 때는 제출 기록을 남기지 않는다")
     void run_NoReview() {
-        when(problemExecutor.run(problem, "ls")).thenReturn(new ExecutionResult(0, "a.txt\n", ""));
+        when(problemExecutionService.run(member.getId(), problem.getId(), "ls")).thenReturn(new ExecutionResponse(0, "a.txt\n", ""));
 
-        ExecutionResult result = submissionService.run(problem, "ls");
+        ExecutionResponse result = submissionService.run(member, problem, "ls");
 
         assertEquals("a.txt\n", result.output());
         verify(reviewRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("세션 시작과 종료는 실행기에 위임한다")
+    void startAndStop() {
+        submissionService.start(member, problem);
+        submissionService.stop(member);
+
+        verify(problemExecutionService).start(member.getId(), problem.getId());
+        verify(problemExecutionService).stop(member.getId());
     }
 }

@@ -4,7 +4,7 @@ import com.example.leviathan.common.LeviathanResponse;
 import com.example.leviathan.common.annotation.LoginId;
 import com.example.leviathan.problem.controller.request.UserPromptRequest;
 import com.example.leviathan.problem.facade.response.FindProblemResponse;
-import com.example.leviathan.problem.model.GeneratedProblem;
+import com.example.leviathan._common.service.response.GeneratedProblemResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -20,10 +20,10 @@ public interface PromptApi {
 	@ApiResponse(responseCode = "200", description = "생성 성공")
 	@ApiResponse(responseCode = "400", description = "리눅스 실습 문제로 부적절한 요청 (P-40004)", content = @Content)
 	ResponseEntity<LeviathanResponse<FindProblemResponse>> savePromptProblem(
-			@RequestBody UserPromptRequest dto,
-			@Parameter(hidden = true) @LoginId String loginId);
+			@RequestBody final UserPromptRequest dto,
+			@Parameter(hidden = true) @LoginId final String memberId);
 
 	@Operation(summary = "AI 문제 미리보기", description = "저장하지 않고 생성 결과만 반환합니다.")
 	@ApiResponse(responseCode = "200", description = "생성 성공")
-	ResponseEntity<LeviathanResponse<GeneratedProblem>> generate(@RequestBody UserPromptRequest dto);
+	ResponseEntity<LeviathanResponse<GeneratedProblemResponse>> generate(@RequestBody final UserPromptRequest dto);
 }

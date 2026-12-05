@@ -9,6 +9,7 @@ import com.example.leviathan.problem.facade.ProblemFacade;
 import com.example.leviathan.problem.facade.response.FindByAllProblemResponse;
 import com.example.leviathan.problem.facade.response.FindProblemResponse;
 import com.example.leviathan.problem.facade.response.MyProblemResponse;
+import com.example.leviathan.problem.facade.response.RunProblemResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,21 +25,15 @@ public class ProblemController implements ProblemApi {
 
     @Override
     @PostMapping("/saveProblem")
-    public ResponseEntity<LeviathanResponse<Void>> saveProblem(@RequestBody SaveProblemRequest dto) {
-        problemFacade.saveProblem(dto);
+    public ResponseEntity<LeviathanResponse<Void>> saveProblem(@RequestBody final SaveProblemRequest dto, @LoginId final String memberId) {
+        problemFacade.saveProblem(memberId, dto);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @GetMapping("/findProblem/{problemId}")
-    public ResponseEntity<LeviathanResponse<FindProblemResponse>> findProblem(@PathVariable Long problemId) {
+    public ResponseEntity<LeviathanResponse<FindProblemResponse>> findProblem(@PathVariable final Long problemId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.findProblem(problemId)));
-    }
-
-    @Override
-    @GetMapping("/findByProblemNumber/{problemNumber}")
-    public ResponseEntity<LeviathanResponse<FindProblemResponse>> findByProblemNumber(@PathVariable Long problemNumber) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.findByProblemNumber(problemNumber)));
     }
 
     @Override
@@ -49,32 +44,46 @@ public class ProblemController implements ProblemApi {
 
     @Override
     @PutMapping("/updateProblem")
-    public ResponseEntity<LeviathanResponse<Void>> updateProblem(@RequestBody UpdateProblemRequest dto) {
-        problemFacade.updateProblem(dto);
+    public ResponseEntity<LeviathanResponse<Void>> updateProblem(@RequestBody final UpdateProblemRequest dto, @LoginId final String memberId) {
+        problemFacade.updateProblem(memberId, dto);
+        return ResponseEntity.ok().body(LeviathanResponse.success());
+    }
+
+    @Override
+    @PostMapping("/startProblem/{problemId}")
+    public ResponseEntity<LeviathanResponse<Void>> startProblem(@PathVariable final Long problemId, @LoginId final String memberId) {
+        problemFacade.startProblem(memberId, problemId);
+        return ResponseEntity.ok().body(LeviathanResponse.success());
+    }
+
+    @Override
+    @DeleteMapping("/stopProblem")
+    public ResponseEntity<LeviathanResponse<Void>> stopProblem(@LoginId final String memberId) {
+        problemFacade.stopProblem(memberId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @PostMapping("/runProblem")
-    public ResponseEntity<LeviathanResponse<String>> runProblem(@RequestBody SubmitProblemRequest dto) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.runProblem(dto)));
+    public ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(@RequestBody final SubmitProblemRequest dto, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.runProblem(memberId, dto)));
     }
 
     @Override
     @PostMapping("/submitProblem")
-    public ResponseEntity<LeviathanResponse<String>> submitProblem(@RequestBody SubmitProblemRequest dto, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.submitProblem(loginId, dto)));
+    public ResponseEntity<LeviathanResponse<String>> submitProblem(@RequestBody final SubmitProblemRequest dto, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.submitProblem(memberId, dto)));
     }
 
     @Override
-    @GetMapping("/all-numbers")
-    public ResponseEntity<LeviathanResponse<List<Long>>> getAllProblemNumbers() {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getAllProblemNumbers()));
+    @GetMapping("/findAllProblemIds")
+    public ResponseEntity<LeviathanResponse<List<Long>>> getAllProblemIds() {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getAllProblemIds()));
     }
 
     @Override
     @GetMapping("/findMyProblem")
-    public ResponseEntity<LeviathanResponse<List<MyProblemResponse>>> getAllMyProblemNumbers(@LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getAllMyProblemNumbers(loginId)));
+    public ResponseEntity<LeviathanResponse<List<MyProblemResponse>>> getMyProblems(@LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getMyProblems(memberId)));
     }
 }

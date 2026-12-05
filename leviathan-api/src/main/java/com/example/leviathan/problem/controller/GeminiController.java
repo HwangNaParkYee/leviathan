@@ -12,12 +12,12 @@ public class GeminiController {
 
 //    private final GeminiFacade geminiFacade;
 //
-//    public GeminiController(GeminiFacade geminiFacade) {
+//    public GeminiController(final GeminiFacade geminiFacade) {
 //        this.geminiFacade = geminiFacade;
 //    }
 //
 //    @GetMapping
-//    public ResponseEntity<String> askGemini(@RequestParam String prompt) {
+//    public ResponseEntity<String> askGemini(@RequestParam final String prompt) {
 //        String result = geminiFacade.getGeminiResponse(prompt);
 //        return ResponseEntity.ok(result);
 //    }

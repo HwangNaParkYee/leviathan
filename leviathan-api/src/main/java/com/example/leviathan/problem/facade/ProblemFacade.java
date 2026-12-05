@@ -2,21 +2,19 @@ package com.example.leviathan.problem.facade;
 
 import com.example.leviathan.member.exception.MemberErrorCode;
 import com.example.leviathan.member.exception.MemberException;
-import com.example.leviathan.problem.exception.ProblemErrorCode;
-import com.example.leviathan.problem.exception.ProblemException;
 
 import com.example.leviathan.member.db.entity.Member;
 import com.example.leviathan.member.service.MemberService;
-import com.example.leviathan.problem.model.ExecutionResult;
 import com.example.leviathan.problem.db.entity.Problem;
 import com.example.leviathan.problem.facade.response.FindByAllProblemResponse;
 import com.example.leviathan.problem.facade.response.FindProblemResponse;
 import com.example.leviathan.problem.facade.response.MyProblemResponse;
 import com.example.leviathan.problem.facade.response.ProblemLikeResponse;
+import com.example.leviathan.problem.facade.response.RunProblemResponse;
 import com.example.leviathan.problem.controller.request.SaveProblemRequest;
 import com.example.leviathan.problem.controller.request.SubmitProblemRequest;
 import com.example.leviathan.problem.controller.request.UpdateProblemRequest;
-import com.example.leviathan.problem.service.FavoriteService;
+import com.example.leviathan.problem.service.ProblemLikesService;
 import com.example.leviathan.problem.service.ProblemGenerationService;
 import com.example.leviathan.problem.service.ProblemService;
 import com.example.leviathan.review.db.entity.Review;
@@ -28,7 +26,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -36,128 +33,106 @@ import java.util.Optional;
 public class ProblemFacade {
 
     private final ProblemService problemService;
-    private final FavoriteService favoriteService;
+    private final ProblemLikesService problemLikesService;
     private final ProblemGenerationService problemGenerationService;
     private final ReviewService reviewService;
     private final SubmissionService submissionService;
     private final MemberService memberService;
 
     @Transactional
-    public void saveProblem(SaveProblemRequest dto) {
-        problemService.create(dto.number(), dto.title(), dto.question(), dto.hint(), dto.lv());
+    public void saveProblem(final String memberId, final SaveProblemRequest dto) {
+        Member member = memberService.findByLoginId(memberId);
+
+        problemService.create(member, dto.title(), dto.question(), dto.hint(), dto.lv());
     }
 
-    public FindProblemResponse findProblem(Long problemId) {
-        return toFindProblemResponse(problemService.getById(problemId));
+    public FindProblemResponse findProblem(final Long problemId) {
+        return toFindProblemResponse(problemService.getProblem(problemId));
     }
 
-    public FindProblemResponse findByProblemNumber(Long problemNumber) {
-        Problem problem = problemService.findByNumber(problemNumber)
-                .orElseThrow(() -> new ProblemException(ProblemErrorCode.PROBLEM_NOT_FOUND));
-
-        return toFindProblemResponse(problem);
-    }
-
-    private FindProblemResponse toFindProblemResponse(Problem problem) {
-        return FindProblemResponse.of(problem, favoriteService.count(problem), reviewService.correctRate(problem));
+    private FindProblemResponse toFindProblemResponse(final Problem problem) {
+        return FindProblemResponse.of(problem, problemLikesService.count(problem), reviewService.correctRate(problem));
     }
 
     public List<FindByAllProblemResponse> findByAllProblem() {
         return problemService.findAll().stream()
                 .map(problem -> FindByAllProblemResponse.of(
                         problem,
-                        favoriteService.count(problem),
+                        problemLikesService.count(problem),
                         reviewService.correctRate(problem)
                 ))
                 .toList();
     }
 
     @Transactional
-    public void updateProblem(UpdateProblemRequest dto) {
-        problemService.update(dto.problemId(), dto.problemNumber(), dto.title(), dto.question(), dto.hint(), dto.lv());
+    public void updateProblem(final String memberId, final UpdateProblemRequest dto) {
+        Member member = memberService.findByLoginId(memberId);
+
+        problemService.update(member, dto.problemId(), dto.title(), dto.question(), dto.hint(), dto.lv());
     }
 
-    public String runProblem(SubmitProblemRequest dto) {
-        // 문제 존재 여부 확인
-        Optional<Problem> problem = problemService.findById(dto.problemId());
-        if (problem.isEmpty()) {
-            return "Error: Problem with ID " + dto.problemId() + " does not exist.";
-        }
+    public void startProblem(final String memberId, final Long problemId) {
+        Member member = memberService.findByLoginId(memberId);
+        Problem problem = problemService.getProblem(problemId);
 
-        try {
-            ExecutionResult result = submissionService.run(problem.get(), dto.answer());
+        submissionService.start(member, problem);
+    }
 
-            if (!result.isSuccess()) {
-                return "Error: Command failed (exit " + result.exitCode() + ") - " + result.errorOutput();
-            }
+    public void stopProblem(final String memberId) {
+        submissionService.stop(memberService.findByLoginId(memberId));
+    }
 
-            return result.output();
+    public RunProblemResponse runProblem(final String memberId, final SubmitProblemRequest dto) {
+        Member member = memberService.findByLoginId(memberId);
+        Problem problem = problemService.getProblem(dto.problemId());
 
-        } catch (ProblemException e) {
-            return "Error during execution: " + e.getCause().getMessage();
-        }
+        return RunProblemResponse.from(submissionService.run(member, problem, dto.answer()));
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public String submitProblem(String loginId, SubmitProblemRequest dto) {
-        Optional<Problem> problem = problemService.findById(dto.problemId());
-        if (problem.isEmpty()) {
-            return "Error: Problem with ID " + dto.problemId() + " does not exist.";
-        }
+    public String submitProblem(final String memberId, final SubmitProblemRequest dto) {
+        Member member = memberService.findByLoginId(memberId);
+        Problem problem = problemService.getProblem(dto.problemId());
 
-        Member member = memberService.findByLoginId(loginId);
+        Review review = submissionService.submit(member, problem, dto.answer());
 
-        try {
-            Review review = submissionService.submit(member, problem.get(), dto.answer());
-
-            return review.isCorrect() ? "맞았습니다!!" : "틀렸습니다";
-
-        } catch (ProblemException e) {
-            return "Error during execution: " + e.getCause().getMessage();
-        }
+        return review.isCorrect() ? "맞았습니다!!" : "틀렸습니다";
     }
 
     @Transactional
-    public String likeUpProblem(String loginId, Long problemId) {
-        Member member = memberService.findByLoginId(loginId);
-        Problem problem = problemService.getById(problemId);
+    public String likeUpProblem(final String memberId, final Long problemId) {
+        Member member = memberService.findByLoginId(memberId);
+        Problem problem = problemService.getProblem(problemId);
 
-        return favoriteService.toggle(member, problem) ? "Favorite added." : "Favorite removed.";
+        return problemLikesService.toggle(member, problem) ? "Favorite added." : "Favorite removed.";
     }
 
-    public List<Long> getAllProblemNumbers() {
-        return problemService.findAllNumbers();
+    public List<Long> getAllProblemIds() {
+        return problemService.findAll().stream()
+                .map(Problem::getId)
+                .toList();
     }
 
-    public Long getProblemLikeCount(Long problemId) {
-        return favoriteService.count(problemService.getById(problemId));
+    public Long getProblemLikeCount(final Long problemId) {
+        return problemLikesService.count(problemService.getProblem(problemId));
     }
 
-    public boolean checkProblemLike(Long problemId, String loginId) {
-        Member member = memberService.findByLoginId(loginId);
-        if (member == null) {
-            throw new MemberException(MemberErrorCode.MEMBER_NOT_FOUND);
-        }
+    public boolean checkProblemLike(final Long problemId, final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
 
-        return favoriteService.isLiked(member, problemService.getById(problemId));
+        return problemLikesService.isLiked(member, problemService.getProblem(problemId));
     }
 
-    public List<ProblemLikeResponse> getUserLikedProblems(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
-        if (member == null) {
-            throw new MemberException(MemberErrorCode.MEMBER_NOT_FOUND);
-        }
+    public List<ProblemLikeResponse> getUserLikedProblems(final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
 
-        return favoriteService.findLikedProblems(member).stream()
+        return problemLikesService.findLikedProblems(member).stream()
                 .map(ProblemLikeResponse::from)
                 .toList();
     }
 
-    public List<MyProblemResponse> getAllMyProblemNumbers(String loginId) {
-        Member member = memberService.findByLoginId(loginId);
-        if (member == null) {
-            throw new MemberException(MemberErrorCode.MEMBER_NOT_FOUND);
-        }
+    public List<MyProblemResponse> getMyProblems(final String memberId) {
+        Member member = memberService.findByLoginId(memberId);
 
         return problemGenerationService.findGeneratedBy(member).stream()
                 .map(MyProblemResponse::from)

@@ -1,58 +1,53 @@
 package com.example.leviathan.problem.db.entity;
 
-import com.example.leviathan.problem.model.ExecutionResult;
-import com.example.leviathan.problem.model.GeneratedProblem;
+import com.example.leviathan._common.service.response.ExecutionResponse;
+import com.example.leviathan._common.service.response.GeneratedProblemResponse;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProblemTest {
 
     @Test
-    @DisplayName("null인 값은 수정하지 않는다")
-    void update_SkipNull() {
-        Problem problem = new Problem(1L, "title", "question", "hint", 1);
+    @DisplayName("문제를 수정하면 전달한 값으로 바뀐다")
+    void update() {
+        Problem problem = Problem.create(null, "title", "question", "hint", 1);
 
-        problem.update(null, "newTitle", null, null, 3);
+        problem.update("newTitle", "newQuestion", "newHint", 3);
 
-        assertEquals(1L, problem.getNumber());
         assertEquals("newTitle", problem.getTitle());
-        assertEquals("question", problem.getQuestion());
-        assertEquals("hint", problem.getHint());
+        assertEquals("newQuestion", problem.getContent());
+        assertEquals("newHint", problem.getHint());
         assertEquals(3, problem.getLv());
     }
 
     @Test
-    @DisplayName("AI 생성 문제는 id를 number로 부여한다")
-    void fromGenerated_AssignNumber() {
-        GeneratedProblem generated = new GeneratedProblem("title", "question", "hint", 2, "FROM ubuntu", "exit 3");
+    @DisplayName("AI 생성 결과로 문제를 만든다")
+    void fromGenerated() {
+        GeneratedProblemResponse generated = new GeneratedProblemResponse("title", "question", "hint", 2, "FROM ubuntu", "exit 3");
 
-        Problem problem = Problem.fromGenerated(generated);
-        assertNull(problem.getNumber());
+        Problem problem = Problem.fromGenerated(generated, null);
+
         assertEquals("title", problem.getTitle());
+        assertEquals("question", problem.getContent());
+        assertEquals("hint", problem.getHint());
         assertEquals(2, problem.getLv());
-
-        ReflectionTestUtils.setField(problem, "id", 10L);
-        problem.assignNumberFromId();
-
-        assertEquals(10L, problem.getNumber());
     }
 
     @Test
     @DisplayName("exit code 3이면 정답이다")
     void executionResult_Correct() {
-        assertTrue(new ExecutionResult(3, "", "").isCorrect());
-        assertFalse(new ExecutionResult(1, "", "").isCorrect());
-        assertFalse(new ExecutionResult(0, "", "").isCorrect());
+        assertTrue(new ExecutionResponse(3, "", "").isCorrect());
+        assertFalse(new ExecutionResponse(1, "", "").isCorrect());
+        assertFalse(new ExecutionResponse(0, "", "").isCorrect());
     }
 
     @Test
     @DisplayName("exit code 0이면 실행 성공이다")
     void executionResult_Success() {
-        assertTrue(new ExecutionResult(0, "out", "").isSuccess());
-        assertFalse(new ExecutionResult(127, "", "not found").isSuccess());
+        assertTrue(new ExecutionResponse(0, "out", "").isSuccess());
+        assertFalse(new ExecutionResponse(127, "", "not found").isSuccess());
     }
 }

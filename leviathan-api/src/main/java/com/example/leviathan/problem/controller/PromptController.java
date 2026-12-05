@@ -6,7 +6,7 @@ import com.example.leviathan.problem.controller.request.UserPromptRequest;
 import com.example.leviathan.problem.facade.ProblemFacade;
 import com.example.leviathan.problem.facade.PromptFacade;
 import com.example.leviathan.problem.facade.response.FindProblemResponse;
-import com.example.leviathan.problem.model.GeneratedProblem;
+import com.example.leviathan._common.service.response.GeneratedProblemResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,14 +24,14 @@ public class PromptController implements PromptApi {
 
     @Override
     @PostMapping("/savePromptProblem")
-    public ResponseEntity<LeviathanResponse<FindProblemResponse>> savePromptProblem(@RequestBody UserPromptRequest dto, @LoginId String loginId) {
-        Long problemId = promptFacade.savePromptProblem(dto, loginId);
+    public ResponseEntity<LeviathanResponse<FindProblemResponse>> savePromptProblem(@RequestBody final UserPromptRequest dto, @LoginId final String memberId) {
+        Long problemId = promptFacade.savePromptProblem(dto, memberId);
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.findProblem(problemId)));
     }
 
     @Override
     @PostMapping("/prompt")
-    public ResponseEntity<LeviathanResponse<GeneratedProblem>> generate(@RequestBody UserPromptRequest dto) {
+    public ResponseEntity<LeviathanResponse<GeneratedProblemResponse>> generate(@RequestBody final UserPromptRequest dto) {
         return ResponseEntity.ok().body(LeviathanResponse.success(promptFacade.generateProblem(dto)));
     }
 }
