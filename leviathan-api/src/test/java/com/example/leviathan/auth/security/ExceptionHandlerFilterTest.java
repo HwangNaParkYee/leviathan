@@ -12,6 +12,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExceptionHandlerFilterTest {
@@ -30,5 +31,20 @@ class ExceptionHandlerFilterTest {
 
         assertEquals(401, response.getStatus());
         assertTrue(response.getContentAsString().contains("A-401202"));
+    }
+
+    @Test
+    @DisplayName("그 외 예외는 500으로 응답하고 예외 메시지를 노출하지 않는다")
+    void unexpectedException() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = (req, res) -> {
+            throw new IllegalStateException("internal detail");
+        };
+
+        filter.doFilter(new MockHttpServletRequest("GET", "/api/me"), response, chain);
+
+        assertEquals(500, response.getStatus());
+        assertTrue(response.getContentAsString().contains("FAIL-500"));
+        assertFalse(response.getContentAsString().contains("internal detail"));
     }
 }
