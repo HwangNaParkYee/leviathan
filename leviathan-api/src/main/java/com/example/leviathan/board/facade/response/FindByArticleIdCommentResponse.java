@@ -1,6 +1,6 @@
 package com.example.leviathan.board.facade.response;
 
-import com.example.leviathan.board.db.entity.Comment;
+import com.example.leviathan.board.db.entity.ProblemQuestionComment;
 
 import java.time.Instant;
 
@@ -13,14 +13,14 @@ public record FindByArticleIdCommentResponse(
         Instant updateDate,
         long likeCount
 ) {
-    public static FindByArticleIdCommentResponse of(final Comment comment, final long likeCount) {
+    public static FindByArticleIdCommentResponse of(final ProblemQuestionComment problemQuestionComment, final long likeCount) {
         return new FindByArticleIdCommentResponse(
-                comment.getId(),
-                comment.getArticleId().getId(),
-                comment.getMemberId().getMemberId(),
-                comment.getContent(),
-                comment.getCreatedAt(),
-                comment.getUpdatedAt(),
+                problemQuestionComment.getId(),
+                problemQuestionComment.getProblemQuestionId().getId(),
+                problemQuestionComment.getMemberId().getMemberId(),
+                problemQuestionComment.getContent(),
+                problemQuestionComment.getCreatedAt(),
+                problemQuestionComment.getUpdatedAt(),
                 likeCount
         );
     }

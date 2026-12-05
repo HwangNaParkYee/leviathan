@@ -4,7 +4,6 @@ import com.example.leviathan.problem.db.entity.Problem;
 
 public record FindProblemResponse(
         Long problemId,
-        Long problemNumber,
         String title,
         String question,
         String hint,
@@ -15,9 +14,8 @@ public record FindProblemResponse(
     public static FindProblemResponse of(final Problem problem, final Long likes, final Double correctRate) {
         return new FindProblemResponse(
                 problem.getId(),
-                problem.getNumber(),
                 problem.getTitle(),
-                problem.getQuestion(),
+                problem.getContent(),
                 problem.getHint(),
                 likes,
                 problem.getLv(),

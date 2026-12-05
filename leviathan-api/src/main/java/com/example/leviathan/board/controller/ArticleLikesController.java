@@ -1,6 +1,6 @@
 package com.example.leviathan.board.controller;
 
-import com.example.leviathan.board.facade.ArticleLikesFacade;
+import com.example.leviathan.board.facade.ProblemQuestionLikesFacade;
 import com.example.leviathan.common.LeviathanResponse;
 import com.example.leviathan.common.annotation.LoginId;
 import lombok.RequiredArgsConstructor;
@@ -12,18 +12,18 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class ArticleLikesController implements ArticleLikesApi {
 
-    private final ArticleLikesFacade articleLikesFacade;
+    private final ProblemQuestionLikesFacade problemQuestionLikesFacade;
 
     @Override
     @PostMapping("/article/likeUp/{articleId}")
-    public ResponseEntity<LeviathanResponse<Void>> likeUp(@PathVariable Long articleId, @LoginId String loginId) {
-        articleLikesFacade.toggleLike(loginId, articleId);
+    public ResponseEntity<LeviathanResponse<Void>> likeUp(@PathVariable final Long articleId, @LoginId final String memberId) {
+        problemQuestionLikesFacade.toggleLike(memberId, articleId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 
     @Override
     @GetMapping("article/likeCheck/{articleId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> findByArticleIdMemberArticleLike(@PathVariable Long articleId, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(articleLikesFacade.isLiked(loginId, articleId)));
+    public ResponseEntity<LeviathanResponse<Boolean>> findByArticleIdMemberArticleLike(@PathVariable final Long articleId, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionLikesFacade.isLiked(memberId, articleId)));
     }
 }

@@ -2,7 +2,7 @@ package com.example.leviathan.board.controller;
 
 import com.example.leviathan.board.controller.request.SaveArticleRequest;
 import com.example.leviathan.board.controller.request.UpdateArticleRequest;
-import com.example.leviathan.board.facade.ArticleFacade;
+import com.example.leviathan.board.facade.ProblemQuestionFacade;
 import com.example.leviathan.board.facade.response.FindByAllArticleResponse;
 import com.example.leviathan.board.facade.response.FindByArticleResponse;
 import com.example.leviathan.board.facade.response.FindByProblemResponse;
@@ -20,43 +20,43 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ArticleController implements ArticleApi {
 
-    private final ArticleFacade articleFacade;
+    private final ProblemQuestionFacade problemQuestionFacade;
 
     @Override
     @GetMapping("/findByAll")
     public ResponseEntity<LeviathanResponse<List<FindByAllArticleResponse>>> findByAll() {
-        return ResponseEntity.ok().body(LeviathanResponse.success(articleFacade.findByAllArticle()));
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionFacade.findByAllArticle()));
     }
 
     @Override
     @GetMapping("/get/{articleId}")
-    public ResponseEntity<LeviathanResponse<FindByArticleResponse>> getArticle(@PathVariable Long articleId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(articleFacade.findByArticle(articleId)));
+    public ResponseEntity<LeviathanResponse<FindByArticleResponse>> getArticle(@PathVariable final Long articleId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionFacade.findByArticle(articleId)));
     }
 
     @Override
     @GetMapping("/findByProblemId/{problemId}")
-    public ResponseEntity<LeviathanResponse<List<FindByProblemResponse>>> findByProblemId(@PathVariable Long problemId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(articleFacade.findByProblemId(problemId)));
+    public ResponseEntity<LeviathanResponse<List<FindByProblemResponse>>> findByProblemId(@PathVariable final Long problemId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionFacade.findByProblemId(problemId)));
     }
 
     @Override
     @PostMapping("/save")
-    public ResponseEntity<LeviathanResponse<SaveArticleResponse>> save(@RequestBody SaveArticleRequest dto, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(articleFacade.saveArticle(loginId, dto)));
+    public ResponseEntity<LeviathanResponse<SaveArticleResponse>> save(@RequestBody final SaveArticleRequest dto, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemQuestionFacade.saveArticle(memberId, dto)));
     }
 
     @Override
     @PutMapping("/update/{articleId}")
-    public ResponseEntity<LeviathanResponse<String>> update(@PathVariable Long articleId, @RequestBody UpdateArticleRequest dto, @LoginId String loginId) {
-        articleFacade.updateArticle(loginId, dto, articleId);
+    public ResponseEntity<LeviathanResponse<String>> update(@PathVariable final Long articleId, @RequestBody final UpdateArticleRequest dto, @LoginId final String memberId) {
+        problemQuestionFacade.updateArticle(memberId, dto, articleId);
         return ResponseEntity.ok().body(LeviathanResponse.success("게시물이 수정되었습니다."));
     }
 
     @Override
     @DeleteMapping("/delete/{articleId}")
-    public ResponseEntity<LeviathanResponse<Void>> deleteArticle(@PathVariable Long articleId, @LoginId String loginId) {
-        articleFacade.deleteArticle(loginId, articleId);
+    public ResponseEntity<LeviathanResponse<Void>> deleteArticle(@PathVariable final Long articleId, @LoginId final String memberId) {
+        problemQuestionFacade.deleteArticle(memberId, articleId);
         return ResponseEntity.ok().body(LeviathanResponse.success());
     }
 }

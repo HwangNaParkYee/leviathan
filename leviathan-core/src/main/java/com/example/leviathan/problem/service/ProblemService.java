@@ -1,5 +1,6 @@
 package com.example.leviathan.problem.service;
 
+import com.example.leviathan.member.db.entity.Member;
 import com.example.leviathan.problem.exception.ProblemErrorCode;
 import com.example.leviathan.problem.exception.ProblemException;
 
@@ -19,39 +20,39 @@ public class ProblemService {
 
     private final ProblemRepository problemRepository;
 
-    public Optional<Problem> findById(Long problemId) {
-        return problemRepository.findById(problemId);
-    }
-
-    public Problem getById(Long problemId) {
+    public Problem getProblem(final Long problemId) {
         return problemRepository.findById(problemId)
-                .orElseThrow(() -> new ProblemException(ProblemErrorCode.PROBLEM_NOT_FOUND));
-    }
-
-    public Optional<Problem> findByNumber(Long number) {
-        return Optional.ofNullable(problemRepository.findByNumber(number));
+				.orElseThrow(() -> new ProblemException(ProblemErrorCode.PROBLEM_NOT_FOUND));
     }
 
     public List<Problem> findAll() {
         return problemRepository.findAll();
     }
 
-    public List<Long> findAllNumbers() {
-        return problemRepository.findAllProblemNumbers();
+    @Transactional
+    public void create(final Member member, final String title, final String content, final String hint, final int lv) {
+		problemRepository.save(Problem.create(member, title, content, hint, lv));
     }
 
+	@Transactional
+	public void delete(final Member member, final Long problemId) {
+		Problem problem = getProblem(problemId);
+		validateEditable(member, problem);
+
+		problemRepository.delete(problem);
+	}
+
     @Transactional
-    public Problem create(Long number, String title, String question, String hint, int lv) {
-        if (problemRepository.findByNumber(number) != null) {
-            throw new ProblemException(ProblemErrorCode.DUPLICATED_PROBLEM_NUMBER);
+    public void update(final Member member, final Long problemId, final String title, final String content, final String hint, final int lv) {
+        Problem problem = getProblem(problemId);
+        validateEditable(member, problem);
+
+        problem.update(title, content, hint, lv);
+    }
+
+    private void validateEditable(final Member member, final Problem problem) {
+        if (!member.isAdmin() && !problem.isCreatedBy(member)) {
+            throw new ProblemException(ProblemErrorCode.PROBLEM_NOT_MINE);
         }
-        return problemRepository.save(new Problem(number, title, question, hint, lv));
-    }
-
-    @Transactional
-    public Problem update(Long problemId, Long number, String title, String question, String hint, int lv) {
-        Problem problem = getById(problemId);
-        problem.update(number, title, question, hint, lv);
-        return problemRepository.save(problem);
     }
 }

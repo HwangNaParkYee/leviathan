@@ -19,25 +19,25 @@ public class ProblemLikesController implements ProblemLikesApi {
 
     @Override
     @PostMapping("/{problemId}")
-    public ResponseEntity<LeviathanResponse<String>> toggleProblemLike(@PathVariable Long problemId, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.likeUpProblem(loginId, problemId)));
+    public ResponseEntity<LeviathanResponse<String>> toggleProblemLike(@PathVariable final Long problemId, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.likeUpProblem(memberId, problemId)));
     }
 
     @Override
     @GetMapping("/count/{problemId}")
-    public ResponseEntity<LeviathanResponse<Long>> getProblemLikeCount(@PathVariable Long problemId) {
+    public ResponseEntity<LeviathanResponse<Long>> getProblemLikeCount(@PathVariable final Long problemId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getProblemLikeCount(problemId)));
     }
 
     @Override
     @GetMapping("/likeCheck/{problemId}")
-    public ResponseEntity<LeviathanResponse<Boolean>> checkProblemLike(@PathVariable Long problemId, @LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.checkProblemLike(problemId, loginId)));
+    public ResponseEntity<LeviathanResponse<Boolean>> checkProblemLike(@PathVariable final Long problemId, @LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.checkProblemLike(problemId, memberId)));
     }
 
     @Override
     @GetMapping("/user-liked")
-    public ResponseEntity<LeviathanResponse<List<ProblemLikeResponse>>> getUserLikedProblems(@LoginId String loginId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getUserLikedProblems(loginId)));
+    public ResponseEntity<LeviathanResponse<List<ProblemLikeResponse>>> getUserLikedProblems(@LoginId final String memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.getUserLikedProblems(memberId)));
     }
 }

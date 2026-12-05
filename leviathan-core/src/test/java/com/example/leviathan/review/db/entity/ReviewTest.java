@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ReviewTest {
 
-    private final Problem problem = new Problem(1L, "title", "question", "hint", 1);
+    private final Problem problem = Problem.create(null, "title", "question", "hint", 1);
     private final Member member = new Member("testUser", "encrypted");
 
     @Test

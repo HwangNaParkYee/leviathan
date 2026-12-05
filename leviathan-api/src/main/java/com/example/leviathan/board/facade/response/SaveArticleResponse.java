@@ -1,17 +1,17 @@
 package com.example.leviathan.board.facade.response;
 
-import com.example.leviathan.board.db.entity.Article;
+import com.example.leviathan.board.db.entity.ProblemQuestion;
 
 public record SaveArticleResponse(
-        Long problemNumber,
+        Long problemId,
         String title,
         String content
 ) {
-    public static SaveArticleResponse from(final Article article) {
+    public static SaveArticleResponse from(final ProblemQuestion problemQuestion) {
         return new SaveArticleResponse(
-                article.getProblemId().getNumber(),
-                article.getTitle(),
-                article.getContent()
+                problemQuestion.getProblemId().getId(),
+                problemQuestion.getTitle(),
+                problemQuestion.getContent()
         );
     }
 }
