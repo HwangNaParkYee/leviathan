@@ -1,0 +1,20 @@
+package com.example.leviathan.problem.exception;
+
+import com.example.leviathan.common.exception.ErrorCode;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum ProblemErrorCode implements ErrorCode {
+
+    PROBLEM_NOT_FOUND("P-40401", "존재하지 않는 문제입니다."),
+    PROBLEM_SESSION_NOT_FOUND("P-40405", "실행 중인 문제 풀이 세션이 없습니다."),
+    PROBLEM_VERIFICATION_NOT_FOUND("P-40406", "채점 정보가 없는 문제입니다."),
+    PROBLEM_EXECUTION_FAILED("P-50003", "문제 실행 중 오류가 발생했습니다."),
+    INVALID_PROMPT("P-40004", "요청하신 내용은 리눅스 실습 문제로 부적절합니다."),
+	PROBLEM_NOT_MINE("P-40101", "본인이 생성한 문제만 수정하거나 삭제할 수 있습니다.");
+
+    private final String code;
+    private final String message;
+}
