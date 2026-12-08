@@ -28,12 +28,12 @@ public class ReviewFacade {
     private final MemberService memberService;
 
     public List<ReviewResponse> getAllReviews() {
-        return toReviewResponses(reviewService.findAll());
+        return toPublicReviewResponses(reviewService.findAll());
     }
 
     public List<ReviewResponse> findByProblemIdReview(final Long problemId) {
         Problem problem = problemService.getProblem(problemId);
-        return toReviewResponses(reviewService.findByProblem(problem));
+        return toPublicReviewResponses(reviewService.findByProblem(problem));
     }
 
     public List<ReviewResponse> findByProblemIdMemberIdReview(final Long problemId, final Long memberId) {
@@ -47,8 +47,9 @@ public class ReviewFacade {
         return toReviewResponses(reviewService.findByMember(member));
     }
 
-    public ReviewResponse findByReviewId(final Long reviewId) {
-        return ReviewResponse.from(reviewService.getById(reviewId));
+    public ReviewResponse findByReviewId(final Long reviewId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
+        return ReviewResponse.forViewer(reviewService.getById(reviewId), member);
     }
 
     public List<SolvedProblemResponse> findSolvedProblems(final Long memberId) {
@@ -80,6 +81,12 @@ public class ReviewFacade {
     private List<ReviewResponse> toReviewResponses(final List<Review> reviews) {
         return reviews.stream()
                 .map(ReviewResponse::from)
+                .toList();
+    }
+
+    private List<ReviewResponse> toPublicReviewResponses(final List<Review> reviews) {
+        return reviews.stream()
+                .map(ReviewResponse::forPublic)
                 .toList();
     }
 

@@ -54,7 +54,15 @@ public class Review {
     }
 
     public boolean isAnswerPublic() {
-        return visibility.allows(isCorrect());
+        return visibility != null && visibility.allows(isCorrect());
+    }
+
+    public boolean isAnswerVisibleTo(final Member viewer) {
+        return isAnswerPublic() || isSubmittedBy(viewer) || (viewer != null && viewer.isAdmin());
+    }
+
+    public boolean isSubmittedBy(final Member member) {
+        return memberId != null && memberId.isSameMember(member);
     }
 
     public static Review submit(final Problem problem, final Member member, final String answer, final boolean correct) {
