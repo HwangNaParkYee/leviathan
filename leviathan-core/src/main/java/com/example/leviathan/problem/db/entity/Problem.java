@@ -16,6 +16,9 @@ import java.time.Instant;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Problem extends BaseTimeEntity {
 
+	private static final int INITIAL_ENVIRONMENT_VERSION = 1;
+	private static final String STORAGE_PATH_FORMAT = "problems/%d/v%d/";
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "member_id")
 	private Member member;
@@ -32,6 +35,10 @@ public class Problem extends BaseTimeEntity {
     private int lv;
 
 	private Instant deletedAt;
+
+	private Integer environmentVersion;
+
+	private String storagePath;
 
     private Problem(final Member member, final String title, final String content, final String hint, final int lv) {
 		this.member = member;
@@ -55,6 +62,15 @@ public class Problem extends BaseTimeEntity {
 		this.hint = hint;
 		this.lv = lv;
     }
+
+	public void registerEnvironment() {
+		this.environmentVersion = INITIAL_ENVIRONMENT_VERSION;
+		this.storagePath = STORAGE_PATH_FORMAT.formatted(getId(), INITIAL_ENVIRONMENT_VERSION);
+	}
+
+	public boolean hasStoredEnvironment() {
+		return storagePath != null;
+	}
 
 	public boolean isCreatedBy(final Member member) {
 		return this.member != null && this.member.isSameMember(member);

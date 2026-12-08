@@ -16,11 +16,6 @@ public class ProblemVerificationService {
 
     private final ProblemVerificationRepository problemVerificationRepository;
 
-    @Transactional
-    public ProblemVerification register(final Problem problem, final String script) {
-        return problemVerificationRepository.save(ProblemVerification.create(problem, script));
-    }
-
     public String getScript(final Problem problem) {
         return problemVerificationRepository.findByProblem(problem)
                 .map(ProblemVerification::getScript)

@@ -2,10 +2,10 @@ package com.example.leviathan.problem.facade;
 
 import com.example.leviathan.member.db.entity.Member;
 import com.example.leviathan.member.service.MemberService;
-import com.example.leviathan.problem.exception.ProblemErrorCode;
-import com.example.leviathan.problem.exception.ProblemException;
-import com.example.leviathan._common.service.response.GeneratedProblemResponse;
 import com.example.leviathan.problem.controller.request.UserPromptRequest;
+import com.example.leviathan.problem.facade.response.ProblemGenerationConfirmResponse;
+import com.example.leviathan.problem.facade.response.ProblemGenerationStatusResponse;
+import com.example.leviathan.problem.facade.response.ProblemGenerationTaskResponse;
 import com.example.leviathan.problem.service.ProblemGenerationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -19,18 +19,24 @@ public class PromptFacade {
     private final ProblemGenerationService problemGenerationService;
     private final MemberService memberService;
 
-    public GeneratedProblemResponse generateProblem(final UserPromptRequest dto) {
-        return problemGenerationService.preview(dto.prompt(), dto.level());
+    public ProblemGenerationTaskResponse requestProblemGeneration(final UserPromptRequest dto, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
+        return ProblemGenerationTaskResponse.from(problemGenerationService.request(member, dto.prompt(), dto.level()));
+    }
+
+    public ProblemGenerationStatusResponse getProblemGeneration(final String taskId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
+        return ProblemGenerationStatusResponse.from(problemGenerationService.get(taskId, member));
     }
 
     @Transactional
-    public Long savePromptProblem(final UserPromptRequest dto, final Long memberId) {
-        if (!problemGenerationService.isValidTopic(dto.prompt())) {
-            throw new ProblemException(ProblemErrorCode.INVALID_PROMPT);
-        }
-
+    public ProblemGenerationConfirmResponse confirmProblemGeneration(final String taskId, final Long memberId) {
         Member member = memberService.getMemberId(memberId);
+        return ProblemGenerationConfirmResponse.from(problemGenerationService.confirm(taskId, member));
+    }
 
-        return problemGenerationService.generate(member, dto.prompt(), dto.level()).getId();
+    public void discardProblemGeneration(final String taskId, final Long memberId) {
+        Member member = memberService.getMemberId(memberId);
+        problemGenerationService.discard(taskId, member);
     }
 }

@@ -8,6 +8,7 @@ import com.example.leviathan._common.service.ProblemExecutionService;
 import com.example.leviathan.external.docker.config.DockerProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileSystemUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 public class ProblemExecutionServiceImpl implements ProblemExecutionService {
 
     private static final String PROBLEM_LABEL = "problem-id";
+    private static final String DRAFT_IMAGE_PREFIX = "draft-";
     private static final String DOCKERFILE = "Dockerfile";
     private static final int TIMEOUT_EXIT_CODE = 124;
     private static final String TIMEOUT_MESSAGE = "실행 시간이 초과되었습니다.\n";
@@ -35,12 +37,47 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     private final DockerProperties properties;
 
     @Override
-    public void prepare(final Long problemId, final String dockerfile) {
-        String imageName = imageName(problemId);
+    public void prepareDraft(final String taskId, final String dockerfile) {
+        String imageName = draftImageName(taskId);
         Path buildDir = buildDir(imageName);
 
         writeDockerfile(buildDir, dockerfile);
         build(buildDir, imageName);
+    }
+
+    @Override
+    public ExecutionResponse judgeDraft(final String taskId, final String answer, final String verifyScript) {
+        return judgeImage(draftImageName(taskId), taskId, answer, verifyScript);
+    }
+
+    @Override
+    public void publishDraft(final String taskId, final Long problemId) {
+        ExecutionResponse result = execute(List.of("docker", "tag", draftImageName(taskId), imageName(problemId)));
+        if (!result.isSuccess()) {
+            throw new ProblemException(ProblemErrorCode.PROBLEM_EXECUTION_FAILED);
+        }
+    }
+
+    @Override
+    public void discardDraft(final String taskId) {
+        String imageName = draftImageName(taskId);
+        execute(List.of("docker", "rmi", "-f", imageName));
+        FileSystemUtils.deleteRecursively(buildDir(imageName).toFile());
+    }
+
+    @Override
+    public List<String> findDraftIds() {
+        ExecutionResponse result = execute(List.of(
+                "docker", "images", "--format", "{{.Repository}}", "--filter", "reference=" + DRAFT_IMAGE_PREFIX + "*"));
+        if (!result.isSuccess()) {
+            throw new ProblemException(ProblemErrorCode.PROBLEM_EXECUTION_FAILED);
+        }
+        return result.output().lines()
+                .map(String::strip)
+                .filter(repository -> repository.startsWith(DRAFT_IMAGE_PREFIX))
+                .map(repository -> repository.substring(DRAFT_IMAGE_PREFIX.length()))
+                .distinct()
+                .toList();
     }
 
     @Override
@@ -69,6 +106,11 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     @Override
     public void stop(final Long memberId) {
         remove(sessionName(memberId));
+    }
+
+    @Override
+    public void discard(final Long problemId) {
+        execute(List.of("docker", "rmi", "-f", imageName(problemId)));
     }
 
     private void writeDockerfile(final Path buildDir, final String dockerfile) {
@@ -146,6 +188,10 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
 
     private String imageName(final Long problemId) {
         return "problem-" + problemId;
+    }
+
+    private String draftImageName(final String taskId) {
+        return DRAFT_IMAGE_PREFIX + taskId;
     }
 
     private Path buildDir(final String imageName) {
