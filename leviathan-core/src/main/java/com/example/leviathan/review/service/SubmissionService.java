@@ -9,7 +9,6 @@ import com.example.leviathan.review.db.entity.Review;
 import com.example.leviathan.review.db.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +30,6 @@ public class SubmissionService {
         return problemExecutionService.run(member.getId(), problem.getId(), command);
     }
 
-    @Transactional
     public Review submit(final Member member, final Problem problem, final String answer) {
         String verifyScript = problemEnvironmentService.getVerifyScript(problem);
         ExecutionResponse result = problemExecutionService.judge(problem.getId(), answer, verifyScript);
