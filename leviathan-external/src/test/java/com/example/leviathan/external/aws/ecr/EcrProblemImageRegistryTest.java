@@ -65,7 +65,7 @@ class EcrProblemImageRegistryTest {
     @BeforeEach
     void setUp() {
         registry = new EcrProblemImageRegistry(
-                ecrClient, new AwsEcrProperties("ap-northeast-2", REPOSITORY, TRANSFER_TIMEOUT), executor);
+                ecrClient, new AwsEcrProperties("ap-northeast-2", REPOSITORY, TRANSFER_TIMEOUT, Duration.ofSeconds(10), Duration.ofSeconds(3)), executor);
         lenient().when(executor.execute(anyList())).thenReturn(SUCCESS);
         lenient().when(executor.execute(anyList(), any())).thenReturn(SUCCESS);
         lenient().when(executor.execute(anyList(), any(), any())).thenReturn(SUCCESS);
