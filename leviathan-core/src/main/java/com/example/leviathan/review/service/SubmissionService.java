@@ -4,7 +4,7 @@ import com.example.leviathan.member.db.entity.Member;
 import com.example.leviathan._common.service.response.ExecutionResponse;
 import com.example.leviathan.problem.db.entity.Problem;
 import com.example.leviathan._common.service.ProblemExecutionService;
-import com.example.leviathan.problem.service.ProblemVerificationService;
+import com.example.leviathan.problem.service.ProblemEnvironmentService;
 import com.example.leviathan.review.db.entity.Review;
 import com.example.leviathan.review.db.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ public class SubmissionService {
 
     private final ProblemExecutionService problemExecutionService;
     private final ReviewRepository reviewRepository;
-    private final ProblemVerificationService problemVerificationService;
+    private final ProblemEnvironmentService problemEnvironmentService;
 
     public void start(final Member member, final Problem problem) {
         problemExecutionService.start(member.getId(), problem.getId());
@@ -33,7 +33,7 @@ public class SubmissionService {
 
     @Transactional
     public Review submit(final Member member, final Problem problem, final String answer) {
-        String verifyScript = problemVerificationService.getScript(problem);
+        String verifyScript = problemEnvironmentService.getVerifyScript(problem);
         ExecutionResponse result = problemExecutionService.judge(problem.getId(), answer, verifyScript);
         return reviewRepository.save(Review.submit(problem, member, answer, result.isCorrect()));
     }

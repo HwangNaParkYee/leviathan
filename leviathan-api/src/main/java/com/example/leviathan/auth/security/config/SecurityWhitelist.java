@@ -12,7 +12,6 @@ public final class SecurityWhitelist {
 
     static final String[] BUSINESS_WHITELIST = {
             "/api/public/findByAllProblem",
-            "/api/prompt",
             "/api/comments/article/{articleId}",
             "/api/reviews/all",
             "/api/reviews/problem/{problemId}",

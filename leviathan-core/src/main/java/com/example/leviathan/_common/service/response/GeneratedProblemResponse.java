@@ -15,4 +15,5 @@ public class GeneratedProblemResponse {
 
     private String dockerfile;
     private String verifyScript;
+    private String solutionScript;
 }

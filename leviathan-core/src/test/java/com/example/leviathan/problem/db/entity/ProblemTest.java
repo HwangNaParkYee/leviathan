@@ -26,7 +26,7 @@ class ProblemTest {
     @Test
     @DisplayName("AI 생성 결과로 문제를 만든다")
     void fromGenerated() {
-        GeneratedProblemResponse generated = new GeneratedProblemResponse("title", "question", "hint", 2, "FROM ubuntu", "exit 3");
+        GeneratedProblemResponse generated = new GeneratedProblemResponse("title", "question", "hint", 2, "FROM ubuntu", "exit 3", "touch a.txt");
 
         Problem problem = Problem.fromGenerated(generated, null);
 

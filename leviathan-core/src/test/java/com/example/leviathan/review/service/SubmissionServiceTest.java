@@ -4,7 +4,7 @@ import com.example.leviathan.member.db.entity.Member;
 import com.example.leviathan._common.service.response.ExecutionResponse;
 import com.example.leviathan.problem.db.entity.Problem;
 import com.example.leviathan._common.service.ProblemExecutionService;
-import com.example.leviathan.problem.service.ProblemVerificationService;
+import com.example.leviathan.problem.service.ProblemEnvironmentService;
 import com.example.leviathan.review.db.entity.Review;
 import com.example.leviathan.review.db.repository.ReviewRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +28,7 @@ class SubmissionServiceTest {
     private ReviewRepository reviewRepository;
 
     @Mock
-    private ProblemVerificationService problemVerificationService;
+    private ProblemEnvironmentService problemEnvironmentService;
 
     @InjectMocks
     private SubmissionService submissionService;
@@ -39,7 +39,7 @@ class SubmissionServiceTest {
     @Test
     @DisplayName("채점 결과가 정답(exit code 3)이면 정답 제출 기록을 저장한다")
     void submit_Correct() {
-        when(problemVerificationService.getScript(problem)).thenReturn("verify");
+        when(problemEnvironmentService.getVerifyScript(problem)).thenReturn("verify");
         when(problemExecutionService.judge(problem.getId(), "touch a.txt", "verify")).thenReturn(new ExecutionResponse(3, "", ""));
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -54,7 +54,7 @@ class SubmissionServiceTest {
     @Test
     @DisplayName("채점 결과가 오답이면 오답 제출 기록을 저장한다")
     void submit_Wrong() {
-        when(problemVerificationService.getScript(problem)).thenReturn("verify");
+        when(problemEnvironmentService.getVerifyScript(problem)).thenReturn("verify");
         when(problemExecutionService.judge(problem.getId(), "ls", "verify")).thenReturn(new ExecutionResponse(1, "", ""));
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
