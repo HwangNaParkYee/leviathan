@@ -12,4 +12,5 @@ dependencies {
 
 	implementation(platform(Dependencies.Aws.BOM))
 	implementation(Dependencies.Aws.SQS)
+	implementation(Dependencies.Aws.S3)
 }
