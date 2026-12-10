@@ -31,6 +31,11 @@ object Dependencies {
         const val JUNIT_LAUNCHER = "org.junit.platform:junit-platform-launcher"
     }
 
+	object Aws {
+		const val BOM = "software.amazon.awssdk:bom:2.25.28"
+		const val SQS = "software.amazon.awssdk:sqs"
+	}
+
 	object Swagger {
 		const val SPRINGDOC = "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5"
 	}
