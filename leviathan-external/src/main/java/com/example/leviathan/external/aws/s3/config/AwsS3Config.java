@@ -16,6 +16,9 @@ public class AwsS3Config {
         return S3Client.builder()
                 .region(Region.of(properties.region()))
                 .credentialsProvider(DefaultCredentialsProvider.create())
+                .overrideConfiguration(configuration -> configuration
+                        .apiCallTimeout(properties.apiCallTimeout())
+                        .apiCallAttemptTimeout(properties.apiCallAttemptTimeout()))
                 .build();
     }
 }

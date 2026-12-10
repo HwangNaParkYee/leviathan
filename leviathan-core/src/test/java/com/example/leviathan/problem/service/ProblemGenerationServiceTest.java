@@ -12,6 +12,7 @@ import com.example.leviathan.problem.domain.ProblemGeneration;
 import com.example.leviathan.problem.event.ProblemGenerationRequestedEvent;
 import com.example.leviathan.problem.exception.ProblemErrorCode;
 import com.example.leviathan.problem.exception.ProblemException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -70,6 +73,12 @@ class ProblemGenerationServiceTest {
                 eventPublisher);
         member = member(1L, Member.create("test@test.com", "testUser", "encrypted", "tester", null));
         other = member(2L, Member.create("other@test.com", "other", "encrypted", "other", null));
+        TransactionSynchronizationManager.initSynchronization();
+    }
+
+    @AfterEach
+    void tearDown() {
+        TransactionSynchronizationManager.clearSynchronization();
     }
 
     @Test
@@ -281,6 +290,7 @@ class ProblemGenerationServiceTest {
         stubSave();
 
         Problem problem = problemGenerationService.confirm(taskId, member);
+        completeTransaction(TransactionSynchronization.STATUS_COMMITTED);
 
         assertEquals(77L, problem.getId());
         assertEquals("title", problem.getTitle());
@@ -294,6 +304,53 @@ class ProblemGenerationServiceTest {
         verify(problemExecutionService).publishDraft(taskId, 77L);
         verify(problemEnvironmentService).discardDraft(taskId);
         verify(problemExecutionService).discardDraft(taskId);
+    }
+
+    @Test
+    @DisplayName("확정 트랜잭션이 커밋되기 전에는 초안을 지우지 않고 잠금을 유지한다")
+    void confirm_BeforeCommit() {
+        String taskId = readyGeneration();
+        stubSave();
+
+        problemGenerationService.confirm(taskId, member);
+
+        assertTrue(store.isLocked(taskId));
+        assertEquals(taskId, store.findTaskIdOf(1L).orElseThrow());
+        verify(problemEnvironmentService, never()).discardDraft(any());
+        verify(problemExecutionService, never()).discardDraft(any());
+    }
+
+    @Test
+    @DisplayName("확정 트랜잭션이 롤백되면 옮긴 파일과 이미지를 지우고 초안은 READY로 되돌린다")
+    void confirm_RolledBack() {
+        String taskId = readyGeneration();
+        stubSave();
+
+        Problem problem = problemGenerationService.confirm(taskId, member);
+        completeTransaction(TransactionSynchronization.STATUS_ROLLED_BACK);
+
+        assertTrue(store.find(taskId).orElseThrow().isReady());
+        assertEquals(taskId, store.findTaskIdOf(1L).orElseThrow());
+        assertFalse(store.isLocked(taskId));
+        verify(problemEnvironmentService).discard(problem);
+        verify(problemExecutionService).discard(77L);
+        verify(problemEnvironmentService, never()).discardDraft(any());
+        verify(problemExecutionService, never()).discardDraft(any());
+    }
+
+    @Test
+    @DisplayName("확정 트랜잭션 결과를 알 수 없으면 파일과 초안을 지우지 않고 잠금만 푼다")
+    void confirm_UnknownOutcome() {
+        String taskId = readyGeneration();
+        stubSave();
+
+        problemGenerationService.confirm(taskId, member);
+        completeTransaction(TransactionSynchronization.STATUS_UNKNOWN);
+
+        assertFalse(store.isLocked(taskId));
+        verify(problemEnvironmentService, never()).discard(any(Problem.class));
+        verify(problemExecutionService, never()).discard(any());
+        verify(problemEnvironmentService, never()).discardDraft(any());
     }
 
     @Test
@@ -313,6 +370,7 @@ class ProblemGenerationServiceTest {
         String taskId = readyGeneration();
         stubSave();
         problemGenerationService.confirm(taskId, member);
+        completeTransaction(TransactionSynchronization.STATUS_COMMITTED);
 
         ProblemException e = assertThrows(ProblemException.class, () -> problemGenerationService.confirm(taskId, member));
 
@@ -441,6 +499,13 @@ class ProblemGenerationServiceTest {
                 generation.status(), null, null, null, null, null, Instant.now().minus(Duration.ofMinutes(10)));
         store.save(stale, TTL);
         return stale;
+    }
+
+    private void completeTransaction(final int status) {
+        List<TransactionSynchronization> synchronizations = TransactionSynchronizationManager.getSynchronizations();
+        TransactionSynchronizationManager.clearSynchronization();
+        TransactionSynchronizationManager.initSynchronization();
+        synchronizations.forEach(synchronization -> synchronization.afterCompletion(status));
     }
 
     private void stubSave() {
