@@ -35,6 +35,7 @@ object Dependencies {
 		const val BOM = "software.amazon.awssdk:bom:2.25.28"
 		const val SQS = "software.amazon.awssdk:sqs"
 		const val S3 = "software.amazon.awssdk:s3"
+		const val ECR = "software.amazon.awssdk:ecr"
 	}
 
 	object Swagger {

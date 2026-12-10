@@ -7,11 +7,14 @@ import com.example.leviathan.problem.db.enums.ProblemFile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ProblemEnvironmentService {
 
-    private static final String DRAFT_PATH_FORMAT = "drafts/%s/";
+    private static final String DRAFT_DIRECTORY = "drafts/";
+    private static final String DRAFT_PATH_FORMAT = DRAFT_DIRECTORY + "%s/";
 
     private final ProblemVerificationService problemVerificationService;
     private final ProblemFileStorage problemFileStorage;
@@ -36,6 +39,10 @@ public class ProblemEnvironmentService {
 
     public void discardDraft(final String taskId) {
         problemFileStorage.deleteDirectory(draftPath(taskId));
+    }
+
+    public List<String> findDraftIds() {
+        return problemFileStorage.listDirectories(DRAFT_DIRECTORY);
     }
 
     public String getVerifyScript(final Problem problem) {

@@ -184,8 +184,25 @@ class ProblemGenerationServiceTest {
         assertEquals(4, ready.level());
         verify(problemEnvironmentService).saveDraft(taskId, GENERATED);
         verify(problemExecutionService).prepareDraft(taskId, "FROM ubuntu");
+        verify(problemExecutionService).storeDraft(taskId);
         verify(problemExecutionService, never()).discardDraft(any());
         verifyNoInteractions(problemRepository);
+    }
+
+    @Test
+    @DisplayName("검증을 통과한 초안 이미지를 보관하지 못하면 초안을 정리하고 READY가 되지 않는다")
+    void complete_StoreFails() {
+        String taskId = problemGenerationService.request(member, "파일 이동", 4).taskId();
+        stubJudge(taskId, WRONG, CORRECT);
+        doThrow(new ProblemException(ProblemErrorCode.PROBLEM_IMAGE_STORE_FAILED))
+                .when(problemExecutionService).storeDraft(taskId);
+
+        ProblemException e = assertThrows(ProblemException.class, () -> problemGenerationService.complete(taskId, GENERATED));
+
+        assertEquals(ProblemErrorCode.PROBLEM_IMAGE_STORE_FAILED, e.getErrorCode());
+        assertTrue(store.find(taskId).orElseThrow().isPending());
+        verify(problemEnvironmentService).discardDraft(taskId);
+        verify(problemExecutionService).discardDraft(taskId);
     }
 
     @Test
@@ -200,6 +217,7 @@ class ProblemGenerationServiceTest {
         assertTrue(store.find(taskId).orElseThrow().isPending());
         verify(problemEnvironmentService).discardDraft(taskId);
         verify(problemExecutionService).discardDraft(taskId);
+        verify(problemExecutionService, never()).storeDraft(any());
     }
 
     @Test
@@ -392,6 +410,21 @@ class ProblemGenerationServiceTest {
         verify(problemExecutionService).discardDraft("expired-task");
         verify(problemExecutionService, never()).discardDraft(ready);
         verify(problemExecutionService, never()).discardDraft(pending);
+    }
+
+    @Test
+    @DisplayName("이미지 없이 파일만 남은 초안도 보관 내용이 없으면 정리한다")
+    void discardAbandonedDrafts_FilesOnly() {
+        String ready = readyGeneration();
+        when(problemExecutionService.findDraftIds()).thenReturn(List.of(ready, "expired-task"));
+        when(problemEnvironmentService.findDraftIds()).thenReturn(List.of(ready, "expired-task", "files-only-task"));
+
+        problemGenerationService.discardAbandonedDrafts();
+
+        verify(problemEnvironmentService).discardDraft("files-only-task");
+        verify(problemExecutionService).discardDraft("files-only-task");
+        verify(problemExecutionService, times(1)).discardDraft("expired-task");
+        verify(problemExecutionService, never()).discardDraft(ready);
     }
 
     private String readyGeneration() {

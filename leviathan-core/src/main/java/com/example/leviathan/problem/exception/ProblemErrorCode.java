@@ -16,6 +16,8 @@ public enum ProblemErrorCode implements ErrorCode {
     PROBLEM_FILE_STORAGE_FAILED("P-50005", "문제 파일을 저장하거나 읽는 중 오류가 발생했습니다."),
     PROBLEM_GENERATION_STORE_FAILED("P-50006", "문제 생성 요청을 저장하거나 읽는 중 오류가 발생했습니다."),
     PROBLEM_IMAGE_BUILD_FAILED("P-50007", "문제 환경 이미지를 빌드하는 중 오류가 발생했습니다."),
+    PROBLEM_IMAGE_STORE_FAILED("P-50008", "문제 환경 이미지를 보관하는 중 오류가 발생했습니다."),
+    PROBLEM_IMAGE_FETCH_FAILED("P-50009", "문제 환경 이미지를 가져오는 중 오류가 발생했습니다."),
     INVALID_PROMPT("P-40004", "요청하신 내용은 리눅스 실습 문제로 부적절합니다."),
     INVALID_PROBLEM_LEVEL("P-40007", "난이도는 1부터 5 사이여야 합니다."),
     PROBLEM_GENERATION_NOT_FOUND("P-40408", "존재하지 않는 문제 생성 요청입니다."),

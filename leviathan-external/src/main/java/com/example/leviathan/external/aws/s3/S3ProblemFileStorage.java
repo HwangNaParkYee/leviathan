@@ -5,11 +5,11 @@ import com.example.leviathan.external.aws.s3.config.AwsS3Properties;
 import com.example.leviathan.problem.exception.ProblemErrorCode;
 import com.example.leviathan.problem.exception.ProblemException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.CommonPrefix;
 import software.amazon.awssdk.services.s3.model.Delete;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.ObjectIdentifier;
@@ -19,10 +19,10 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "aws.s3", name = "enabled", havingValue = "true")
 public class S3ProblemFileStorage implements ProblemFileStorage {
 
     private static final String CONTENT_TYPE = "text/plain; charset=utf-8";
+    private static final String DELIMITER = "/";
 
     private final S3Client s3Client;
     private final AwsS3Properties properties;
@@ -74,6 +74,24 @@ public class S3ProblemFileStorage implements ProblemFileStorage {
                         .bucket(properties.bucket())
                         .delete(Delete.builder().objects(keys).build()));
             });
+        } catch (SdkException e) {
+            throw new ProblemException(ProblemErrorCode.PROBLEM_FILE_STORAGE_FAILED, e);
+        }
+    }
+
+    @Override
+    public List<String> listDirectories(final String directory) {
+        try {
+            ListObjectsV2Request listRequest = ListObjectsV2Request.builder()
+                    .bucket(properties.bucket())
+                    .prefix(directory)
+                    .delimiter(DELIMITER)
+                    .build();
+
+            return s3Client.listObjectsV2Paginator(listRequest).commonPrefixes().stream()
+                    .map(CommonPrefix::prefix)
+                    .map(prefix -> prefix.substring(directory.length(), prefix.length() - DELIMITER.length()))
+                    .toList();
         } catch (SdkException e) {
             throw new ProblemException(ProblemErrorCode.PROBLEM_FILE_STORAGE_FAILED, e);
         }
