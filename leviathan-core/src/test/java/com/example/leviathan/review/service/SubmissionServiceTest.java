@@ -40,7 +40,7 @@ class SubmissionServiceTest {
     @DisplayName("채점 결과가 정답(exit code 3)이면 정답 제출 기록을 저장한다")
     void submit_Correct() {
         when(problemVerificationService.getScript(problem)).thenReturn("verify");
-        when(problemExecutionService.judge(member.getId(), problem.getId(), "verify")).thenReturn(new ExecutionResponse(3, "", ""));
+        when(problemExecutionService.judge(problem.getId(), "touch a.txt", "verify")).thenReturn(new ExecutionResponse(3, "", ""));
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Review review = submissionService.submit(member, problem, "touch a.txt");
@@ -55,7 +55,7 @@ class SubmissionServiceTest {
     @DisplayName("채점 결과가 오답이면 오답 제출 기록을 저장한다")
     void submit_Wrong() {
         when(problemVerificationService.getScript(problem)).thenReturn("verify");
-        when(problemExecutionService.judge(member.getId(), problem.getId(), "verify")).thenReturn(new ExecutionResponse(1, "", ""));
+        when(problemExecutionService.judge(problem.getId(), "ls", "verify")).thenReturn(new ExecutionResponse(1, "", ""));
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Review review = submissionService.submit(member, problem, "ls");

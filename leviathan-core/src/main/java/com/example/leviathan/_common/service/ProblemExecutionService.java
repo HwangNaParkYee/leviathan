@@ -10,7 +10,7 @@ public interface ProblemExecutionService {
 
     ExecutionResponse run(final Long memberId, final Long problemId, final String command);
 
-    ExecutionResponse judge(final Long memberId, final Long problemId, final String verifyScript);
+    ExecutionResponse judge(final Long problemId, final String answer, final String verifyScript);
 
     void stop(final Long memberId);
 }

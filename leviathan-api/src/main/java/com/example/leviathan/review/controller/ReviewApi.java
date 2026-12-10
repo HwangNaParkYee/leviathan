@@ -20,11 +20,11 @@ import java.util.List;
 @Tag(name = "제출 기록", description = "제출 기록 및 통계 API")
 public interface ReviewApi {
 
-	@Operation(summary = "제출 기록 전체 조회")
+	@Operation(summary = "제출 기록 전체 조회", description = "공개되지 않은 답안은 answer가 null로 내려갑니다.")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
 	ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getAllReviews();
 
-	@Operation(summary = "문제별 제출 기록 조회")
+	@Operation(summary = "문제별 제출 기록 조회", description = "공개되지 않은 답안은 answer가 null로 내려갑니다.")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 문제 (P-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByProblemId(
@@ -42,11 +42,12 @@ public interface ReviewApi {
 	ResponseEntity<LeviathanResponse<List<ReviewResponse>>> getReviewsByMemberId(
 			@Parameter(hidden = true) @LoginId final Long memberId);
 
-	@Operation(summary = "제출 기록 단건 조회")
+	@Operation(summary = "제출 기록 단건 조회", description = "본인 제출이거나 관리자이거나 공개된 답안일 때만 answer가 내려갑니다.")
 	@ApiResponse(responseCode = "200", description = "조회 성공")
 	@ApiResponse(responseCode = "404", description = "존재하지 않는 제출 기록 (R-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<ReviewResponse>> getReviewById(
-			@Parameter(description = "제출 기록 ID") @PathVariable final Long detailId);
+			@Parameter(description = "제출 기록 ID") @PathVariable final Long detailId,
+			@Parameter(hidden = true) @LoginId final Long memberId);
 
 	@Operation(summary = "내가 맞힌 문제 조회")
 	@ApiResponse(responseCode = "200", description = "조회 성공")

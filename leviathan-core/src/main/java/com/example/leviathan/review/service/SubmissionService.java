@@ -34,7 +34,7 @@ public class SubmissionService {
     @Transactional
     public Review submit(final Member member, final Problem problem, final String answer) {
         String verifyScript = problemVerificationService.getScript(problem);
-        ExecutionResponse result = problemExecutionService.judge(member.getId(), problem.getId(), verifyScript);
+        ExecutionResponse result = problemExecutionService.judge(problem.getId(), answer, verifyScript);
         return reviewRepository.save(Review.submit(problem, member, answer, result.isCorrect()));
     }
 }

@@ -13,6 +13,7 @@ public enum ProblemErrorCode implements ErrorCode {
     PROBLEM_VERIFICATION_NOT_FOUND("P-40406", "채점 정보가 없는 문제입니다."),
     PROBLEM_EXECUTION_FAILED("P-50003", "문제 실행 중 오류가 발생했습니다."),
     PROBLEM_FILE_STORAGE_FAILED("P-50005", "문제 파일을 저장하거나 읽는 중 오류가 발생했습니다."),
+    PROBLEM_IMAGE_BUILD_FAILED("P-50007", "문제 환경 이미지를 빌드하는 중 오류가 발생했습니다."),
     INVALID_PROMPT("P-40004", "요청하신 내용은 리눅스 실습 문제로 부적절합니다."),
 	PROBLEM_NOT_MINE("P-40101", "본인이 생성한 문제만 수정하거나 삭제할 수 있습니다.");
 

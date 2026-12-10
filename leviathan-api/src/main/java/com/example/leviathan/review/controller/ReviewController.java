@@ -47,8 +47,8 @@ public class ReviewController implements ReviewApi {
 
     @Override
     @GetMapping("/detail/{detailId}")
-    public ResponseEntity<LeviathanResponse<ReviewResponse>> getReviewById(@PathVariable final Long detailId) {
-        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByReviewId(detailId)));
+    public ResponseEntity<LeviathanResponse<ReviewResponse>> getReviewById(@PathVariable final Long detailId, @LoginId final Long memberId) {
+        return ResponseEntity.ok().body(LeviathanResponse.success(reviewFacade.findByReviewId(detailId, memberId)));
     }
 
     @Override

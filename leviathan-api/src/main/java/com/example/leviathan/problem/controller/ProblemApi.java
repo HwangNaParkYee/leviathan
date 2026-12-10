@@ -58,16 +58,16 @@ public interface ProblemApi {
 	@ApiResponse(responseCode = "200", description = "세션 종료 성공")
 	ResponseEntity<LeviathanResponse<Void>> stopProblem(@Parameter(hidden = true) @LoginId final Long memberId);
 
-	@Operation(summary = "명령어 실행", description = "세션 컨테이너에서 명령어를 실행하고 결과를 반환합니다. 채점하지 않습니다.")
+	@Operation(summary = "명령어 실행", description = "세션 컨테이너에서 명령어를 실행하고 결과를 반환합니다. 채점하지 않으며 제출 결과에도 영향을 주지 않습니다.")
 	@ApiResponse(responseCode = "200", description = "실행 결과")
 	@ApiResponse(responseCode = "404", description = "실행 중인 세션 없음 (P-40405)", content = @Content)
 	ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(
 			@RequestBody final SubmitProblemRequest dto,
 			@Parameter(hidden = true) @LoginId final Long memberId);
 
-	@Operation(summary = "답안 제출", description = "세션 컨테이너에서 채점하고 제출 기록을 남깁니다.")
+	@Operation(summary = "답안 제출", description = "채점용 컨테이너를 새로 만들어 제출한 답안을 실행한 뒤 채점하고 제출 기록을 남깁니다. 풀이 세션의 상태는 채점에 반영되지 않으며 세션이 없어도 제출할 수 있습니다.")
 	@ApiResponse(responseCode = "200", description = "채점 결과")
-	@ApiResponse(responseCode = "404", description = "실행 중인 세션 없음 (P-40405)", content = @Content)
+	@ApiResponse(responseCode = "404", description = "존재하지 않는 문제 (P-40401)", content = @Content)
 	ResponseEntity<LeviathanResponse<String>> submitProblem(
 			@RequestBody final SubmitProblemRequest dto,
 			@Parameter(hidden = true) @LoginId final Long memberId);
