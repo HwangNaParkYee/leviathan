@@ -48,8 +48,10 @@ import static org.mockito.Mockito.*;
         "security.jwt.token.secret-key=dGVzdC1vbmx5LXNlY3JldC1rZXktZm9yLWp3dC1zaWduaW5nLTMyYg==",
         "security.jwt.token.access-token-expiration=1800000",
         "security.jwt.token.refresh-token-expiration=1209600000",
-        "aws.s3.enabled=false",
-        "problem.storage.local-path=${java.io.tmpdir}/leviathan-generation-flow-test"
+        "aws.s3.region=ap-northeast-2",
+        "aws.s3.bucket=leviathan-problems-test",
+        "aws.ecr.region=ap-northeast-2",
+        "aws.ecr.repository=leviathan-problems-test"
 })
 class ProblemGenerationFlowTest {
 
@@ -65,6 +67,12 @@ class ProblemGenerationFlowTest {
         @Primary
         RedisStoreService inMemoryRedisStoreService() {
             return new InMemoryRedisStoreService();
+        }
+
+        @Bean
+        @Primary
+        ProblemFileStorage inMemoryProblemFileStorage() {
+            return new InMemoryProblemFileStorage();
         }
     }
 

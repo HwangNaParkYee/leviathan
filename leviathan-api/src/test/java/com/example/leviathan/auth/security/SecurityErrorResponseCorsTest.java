@@ -24,7 +24,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.data.redis.port=6379",
         "security.jwt.token.secret-key=dGVzdC1vbmx5LXNlY3JldC1rZXktZm9yLWp3dC1zaWduaW5nLTMyYg==",
         "security.jwt.token.access-token-expiration=1800000",
-        "security.jwt.token.refresh-token-expiration=1209600000"
+        "security.jwt.token.refresh-token-expiration=1209600000",
+        "aws.ecr.region=ap-northeast-2",
+        "aws.ecr.repository=leviathan-problems-test"
 })
 @AutoConfigureMockMvc
 class SecurityErrorResponseCorsTest {

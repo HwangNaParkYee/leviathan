@@ -12,6 +12,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
@@ -111,5 +113,13 @@ class ProblemEnvironmentServiceTest {
         problemEnvironmentService.discard(problem);
 
         verifyNoInteractions(problemFileStorage);
+    }
+
+    @Test
+    @DisplayName("초안 경로 아래의 디렉터리 이름을 초안 작업 ID로 돌려준다")
+    void findDraftIds() {
+        when(problemFileStorage.listDirectories("drafts/")).thenReturn(List.of("task-1", "task-2"));
+
+        assertEquals(List.of("task-1", "task-2"), problemEnvironmentService.findDraftIds());
     }
 }

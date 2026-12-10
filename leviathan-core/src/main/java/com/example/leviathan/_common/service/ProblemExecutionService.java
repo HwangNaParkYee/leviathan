@@ -10,6 +10,8 @@ public interface ProblemExecutionService {
 
     ExecutionResponse judgeDraft(final String taskId, final String answer, final String verifyScript);
 
+    void storeDraft(final String taskId);
+
     void publishDraft(final String taskId, final Long problemId);
 
     void discardDraft(final String taskId);

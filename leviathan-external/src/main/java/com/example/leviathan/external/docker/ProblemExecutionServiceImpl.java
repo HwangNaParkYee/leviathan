@@ -11,18 +11,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -31,10 +25,10 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     private static final String PROBLEM_LABEL = "problem-id";
     private static final String DRAFT_IMAGE_PREFIX = "draft-";
     private static final String DOCKERFILE = "Dockerfile";
-    private static final int TIMEOUT_EXIT_CODE = 124;
-    private static final String TIMEOUT_MESSAGE = "실행 시간이 초과되었습니다.\n";
 
     private final DockerProperties properties;
+    private final DockerCommandExecutor executor;
+    private final ProblemImageRegistry imageRegistry;
 
     @Override
     public void prepareDraft(final String taskId, final String dockerfile) {
@@ -51,23 +45,26 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     }
 
     @Override
+    public void storeDraft(final String taskId) {
+        imageRegistry.push(draftImageName(taskId));
+    }
+
+    @Override
     public void publishDraft(final String taskId, final Long problemId) {
-        ExecutionResponse result = execute(List.of("docker", "tag", draftImageName(taskId), imageName(problemId)));
-        if (!result.isSuccess()) {
-            throw new ProblemException(ProblemErrorCode.PROBLEM_EXECUTION_FAILED);
-        }
+        imageRegistry.promote(draftImageName(taskId), imageName(problemId));
     }
 
     @Override
     public void discardDraft(final String taskId) {
         String imageName = draftImageName(taskId);
-        execute(List.of("docker", "rmi", "-f", imageName));
+        executor.execute(List.of("docker", "rmi", "-f", imageName));
         FileSystemUtils.deleteRecursively(buildDir(imageName).toFile());
+        imageRegistry.delete(imageName);
     }
 
     @Override
     public List<String> findDraftIds() {
-        ExecutionResponse result = execute(List.of(
+        ExecutionResponse result = executor.execute(List.of(
                 "docker", "images", "--format", "{{.Repository}}", "--filter", "reference=" + DRAFT_IMAGE_PREFIX + "*"));
         if (!result.isSuccess()) {
             throw new ProblemException(ProblemErrorCode.PROBLEM_EXECUTION_FAILED);
@@ -83,6 +80,7 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     @Override
     public void start(final Long memberId, final Long problemId) {
         stop(memberId);
+        ensureImage(problemId);
         startContainer(sessionName(memberId), imageName(problemId), String.valueOf(problemId), properties.sessionLifetime());
     }
 
@@ -95,11 +93,12 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
         dockerCommand.add("-c");
         dockerCommand.add(command);
 
-        return execute(dockerCommand);
+        return executor.execute(dockerCommand);
     }
 
     @Override
     public ExecutionResponse judge(final Long problemId, final String answer, final String verifyScript) {
+        ensureImage(problemId);
         return judgeImage(imageName(problemId), String.valueOf(problemId), answer, verifyScript);
     }
 
@@ -110,7 +109,8 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
 
     @Override
     public void discard(final Long problemId) {
-        execute(List.of("docker", "rmi", "-f", imageName(problemId)));
+        executor.execute(List.of("docker", "rmi", "-f", imageName(problemId)));
+        imageRegistry.delete(imageName(problemId));
     }
 
     private void writeDockerfile(final Path buildDir, final String dockerfile) {
@@ -146,7 +146,7 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
 
         try {
             ExecutionResponse answerResult = executeScript(judgeName, answer);
-            if (answerResult.exitCode() == TIMEOUT_EXIT_CODE) {
+            if (answerResult.exitCode() == DockerCommandExecutor.TIMEOUT_EXIT_CODE) {
                 return answerResult;
             }
 
@@ -157,7 +157,7 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     }
 
     private void startContainer(final String containerName, final String imageName, final String label, final Duration lifetime) {
-        ExecutionResponse result = execute(List.of(
+        ExecutionResponse result = executor.execute(List.of(
                 "docker", "run", "-d", "--rm", "--init",
                 "--name", containerName,
                 "--label", PROBLEM_LABEL + "=" + label,
@@ -174,16 +174,23 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
         }
     }
 
+    private void ensureImage(final Long problemId) {
+        String imageName = imageName(problemId);
+        if (!executor.execute(List.of("docker", "image", "inspect", imageName)).isSuccess()) {
+            imageRegistry.pull(imageName);
+        }
+    }
+
     private ExecutionResponse executeScript(final String containerName, final String script) {
         List<String> dockerCommand = dockerExec(containerName, "-i");
         dockerCommand.add("bash");
         dockerCommand.add("-s");
 
-        return execute(dockerCommand, script);
+        return executor.execute(dockerCommand, script);
     }
 
     private void remove(final String containerName) {
-        execute(List.of("docker", "rm", "-f", containerName));
+        executor.execute(List.of("docker", "rm", "-f", containerName));
     }
 
     private String imageName(final Long problemId) {
@@ -217,7 +224,7 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     }
 
     private void requireSession(final Long memberId, final Long problemId) {
-        ExecutionResponse result = execute(List.of(
+        ExecutionResponse result = executor.execute(List.of(
                 "docker", "container", "inspect",
                 "--format", "{{index .Config.Labels \"" + PROBLEM_LABEL + "\"}}",
                 sessionName(memberId)
@@ -225,55 +232,6 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
 
         if (!result.isSuccess() || !result.output().strip().equals(String.valueOf(problemId))) {
             throw new ProblemException(ProblemErrorCode.PROBLEM_SESSION_NOT_FOUND);
-        }
-    }
-
-    private ExecutionResponse execute(final List<String> command) {
-        return execute(command, "");
-    }
-
-    private ExecutionResponse execute(final List<String> command, final String input) {
-        try {
-            Process process = new ProcessBuilder(command).start();
-            write(process.getOutputStream(), input);
-
-            CompletableFuture<String> output = CompletableFuture.supplyAsync(() -> read(process.getInputStream()));
-            CompletableFuture<String> errorOutput = CompletableFuture.supplyAsync(() -> read(process.getErrorStream()));
-
-            if (!process.waitFor(properties.processTimeout().toMillis(), TimeUnit.MILLISECONDS)) {
-                process.destroyForcibly();
-                return new ExecutionResponse(TIMEOUT_EXIT_CODE, output.join(), errorOutput.join() + TIMEOUT_MESSAGE);
-            }
-
-            if (process.exitValue() == TIMEOUT_EXIT_CODE) {
-                return new ExecutionResponse(TIMEOUT_EXIT_CODE, output.join(), errorOutput.join() + TIMEOUT_MESSAGE);
-            }
-
-            return new ExecutionResponse(process.exitValue(), output.join(), errorOutput.join());
-
-        } catch (IOException e) {
-            throw new ProblemException(ProblemErrorCode.PROBLEM_EXECUTION_FAILED, e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ProblemException(ProblemErrorCode.PROBLEM_EXECUTION_FAILED, e);
-        }
-    }
-
-    private void write(final OutputStream stream, final String input) throws IOException {
-        try (stream) {
-            stream.write(input.getBytes(StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            if (!input.isEmpty()) {
-                throw e;
-            }
-        }
-    }
-
-    private String read(final InputStream stream) {
-        try (stream) {
-            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
     }
 }

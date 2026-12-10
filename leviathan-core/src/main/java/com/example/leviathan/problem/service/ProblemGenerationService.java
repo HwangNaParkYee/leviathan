@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -66,6 +67,7 @@ public class ProblemGenerationService {
             problemEnvironmentService.saveDraft(taskId, generated);
             problemExecutionService.prepareDraft(taskId, generated.getDockerfile());
             verifySolvable(taskId, generated);
+            problemExecutionService.storeDraft(taskId);
         } catch (RuntimeException e) {
             discardDraft(taskId);
             throw e;
@@ -115,7 +117,12 @@ public class ProblemGenerationService {
     }
 
     public void discardAbandonedDrafts() {
-        for (String taskId : problemExecutionService.findDraftIds()) {
+        List<String> draftIds = Stream
+                .concat(problemExecutionService.findDraftIds().stream(), problemEnvironmentService.findDraftIds().stream())
+                .distinct()
+                .toList();
+
+        for (String taskId : draftIds) {
             boolean abandoned = generationStore.find(taskId)
                     .map(generation -> !generation.holdsDraft())
                     .orElse(true);
