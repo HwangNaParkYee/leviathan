@@ -26,13 +26,14 @@ public class SubmissionService {
         problemExecutionService.stop(member.getId());
     }
 
-    public ExecutionResponse run(final Member member, final Problem problem, final String command) {
-        return problemExecutionService.run(member.getId(), problem.getId(), command);
+    public ExecutionResponse run(final Member member, final Problem problem, final String command, final String typedCommand) {
+        return problemExecutionService.run(member.getId(), problem.getId(), command, typedCommand);
     }
 
-    public Review submit(final Member member, final Problem problem, final String answer) {
+    public Review submit(final Member member, final Problem problem) {
         String verifyScript = problemEnvironmentService.getVerifyScript(problem);
-        ExecutionResponse result = problemExecutionService.judge(problem.getId(), answer, verifyScript);
-        return reviewRepository.save(Review.submit(problem, member, answer, result.isCorrect()));
+        ExecutionResponse result = problemExecutionService.judge(member.getId(), problem.getId(), verifyScript);
+        String commandHistory = problemExecutionService.findCommandHistory(member.getId());
+        return reviewRepository.save(Review.submit(problem, member, commandHistory, result.isCorrect()));
     }
 }

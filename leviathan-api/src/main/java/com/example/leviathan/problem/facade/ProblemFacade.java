@@ -11,6 +11,7 @@ import com.example.leviathan.problem.facade.response.FindProblemResponse;
 import com.example.leviathan.problem.facade.response.MyProblemResponse;
 import com.example.leviathan.problem.facade.response.ProblemLikeResponse;
 import com.example.leviathan.problem.facade.response.RunProblemResponse;
+import com.example.leviathan.problem.controller.request.RunProblemRequest;
 import com.example.leviathan.problem.controller.request.SaveProblemRequest;
 import com.example.leviathan.problem.controller.request.SubmitProblemRequest;
 import com.example.leviathan.problem.controller.request.UpdateProblemRequest;
@@ -82,11 +83,11 @@ public class ProblemFacade {
         submissionService.stop(memberService.getMemberId(memberId));
     }
 
-    public RunProblemResponse runProblem(final Long memberId, final SubmitProblemRequest dto) {
+    public RunProblemResponse runProblem(final Long memberId, final RunProblemRequest dto) {
         Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(dto.problemId());
 
-        return RunProblemResponse.from(submissionService.run(member, problem, dto.answer()));
+        return RunProblemResponse.from(submissionService.run(member, problem, dto.answer(), dto.typedCommand()));
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -94,7 +95,7 @@ public class ProblemFacade {
         Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(dto.problemId());
 
-        Review review = submissionService.submit(member, problem, dto.answer());
+        Review review = submissionService.submit(member, problem);
 
         return review.isCorrect() ? "맞았습니다!!" : "틀렸습니다";
     }

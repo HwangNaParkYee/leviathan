@@ -30,6 +30,7 @@ public class Review {
     @JoinColumn(name = "memberId")
     private Member memberId;
 
+    @Column(columnDefinition = "TEXT")
     private String answer;
 
     private LocalDateTime createDate;
@@ -65,8 +66,8 @@ public class Review {
         return memberId != null && memberId.isSameMember(member);
     }
 
-    public static Review submit(final Problem problem, final Member member, final String answer, final boolean correct) {
-        return new Review(problem, member, answer, correct ? RIGHT : WRONG);
+    public static Review submit(final Problem problem, final Member member, final String commandHistory, final boolean correct) {
+        return new Review(problem, member, commandHistory, correct ? RIGHT : WRONG);
     }
 
     public boolean isCorrect() {

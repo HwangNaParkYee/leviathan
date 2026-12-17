@@ -20,9 +20,11 @@ public interface ProblemExecutionService {
 
     void start(final Long memberId, final Long problemId);
 
-    ExecutionResponse run(final Long memberId, final Long problemId, final String command);
+    ExecutionResponse run(final Long memberId, final Long problemId, final String command, final String typedCommand);
 
-    ExecutionResponse judge(final Long problemId, final String answer, final String verifyScript);
+    ExecutionResponse judge(final Long memberId, final Long problemId, final String verifyScript);
+
+    String findCommandHistory(final Long memberId);
 
     void stop(final Long memberId);
 

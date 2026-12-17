@@ -2,6 +2,7 @@ package com.example.leviathan.problem.controller;
 
 import com.example.leviathan.common.LeviathanResponse;
 import com.example.leviathan.common.annotation.LoginId;
+import com.example.leviathan.problem.controller.request.RunProblemRequest;
 import com.example.leviathan.problem.controller.request.SaveProblemRequest;
 import com.example.leviathan.problem.controller.request.SubmitProblemRequest;
 import com.example.leviathan.problem.controller.request.UpdateProblemRequest;
@@ -65,7 +66,7 @@ public class ProblemController implements ProblemApi {
 
     @Override
     @PostMapping("/runProblem")
-    public ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(@RequestBody final SubmitProblemRequest dto, @LoginId final Long memberId) {
+    public ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(@RequestBody final RunProblemRequest dto, @LoginId final Long memberId) {
         return ResponseEntity.ok().body(LeviathanResponse.success(problemFacade.runProblem(memberId, dto)));
     }
 
