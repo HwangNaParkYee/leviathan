@@ -177,6 +177,16 @@ class ProblemExecutionServiceImplTest {
     }
 
     @Test
+    @DisplayName("입력한 명령어 원문이 너무 길면 앞부분만 기록한다")
+    void run_TruncatesLongTypedCommand() {
+        when(executor.execute(INSPECT_SESSION)).thenReturn(sessionOf("7"));
+
+        service.run(1L, 7L, "ls", "a".repeat(5_000));
+
+        verify(executor).execute(argThat(command -> command.get(command.size() - 1).length() == 2_000));
+    }
+
+    @Test
     @DisplayName("입력한 명령어 원문이 없으면 기록하지 않고 실행한다")
     void run_WithoutTypedCommand() {
         when(executor.execute(INSPECT_SESSION)).thenReturn(sessionOf("7"));

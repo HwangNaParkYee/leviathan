@@ -30,8 +30,9 @@ public class Review {
     @JoinColumn(name = "memberId")
     private Member memberId;
 
-    @Column(columnDefinition = "TEXT")
     private String answer;
+
+    private String commandHistoryPath;
 
     private LocalDateTime createDate;
 
@@ -66,8 +67,14 @@ public class Review {
         return memberId != null && memberId.isSameMember(member);
     }
 
-    public static Review submit(final Problem problem, final Member member, final String commandHistory, final boolean correct) {
-        return new Review(problem, member, commandHistory, correct ? RIGHT : WRONG);
+    public static Review submit(final Problem problem, final Member member, final String commandHistoryPath, final boolean correct) {
+        Review review = new Review(problem, member, null, correct ? RIGHT : WRONG);
+        review.commandHistoryPath = commandHistoryPath;
+        return review;
+    }
+
+    public boolean hasCommandHistory() {
+        return commandHistoryPath != null;
     }
 
     public boolean isCorrect() {

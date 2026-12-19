@@ -32,6 +32,9 @@ class SubmissionServiceTest {
     @Mock
     private ProblemEnvironmentService problemEnvironmentService;
 
+    @Mock
+    private CommandHistoryService commandHistoryService;
+
     @InjectMocks
     private SubmissionService submissionService;
 
@@ -39,17 +42,18 @@ class SubmissionServiceTest {
     private final Member member = Member.create("test@test.com", "testUser", "encrypted", "tester", null);
 
     @Test
-    @DisplayName("채점 결과가 정답(exit code 3)이면 명령어 기록과 함께 정답 제출 기록을 저장한다")
+    @DisplayName("채점 결과가 정답(exit code 3)이면 명령어 기록 경로와 함께 정답 제출 기록을 저장한다")
     void submit_Correct() {
         when(problemEnvironmentService.getVerifyScript(problem)).thenReturn("verify");
         when(problemExecutionService.judge(member.getId(), problem.getId(), "verify")).thenReturn(new ExecutionResponse(3, "", ""));
-        when(problemExecutionService.findCommandHistory(member.getId())).thenReturn("ls\ntouch a.txt");
+        when(commandHistoryService.store(member)).thenReturn("submissions/abc/");
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Review review = submissionService.submit(member, problem);
 
         assertTrue(review.isCorrect());
-        assertEquals("ls\ntouch a.txt", review.getAnswer());
+        assertEquals("submissions/abc/", review.getCommandHistoryPath());
+        assertNull(review.getAnswer());
         assertEquals(member, review.getMemberId());
         assertEquals(problem, review.getProblemId());
     }
@@ -59,16 +63,17 @@ class SubmissionServiceTest {
     void submit_Wrong() {
         when(problemEnvironmentService.getVerifyScript(problem)).thenReturn("verify");
         when(problemExecutionService.judge(member.getId(), problem.getId(), "verify")).thenReturn(new ExecutionResponse(1, "", ""));
+        when(commandHistoryService.store(member)).thenReturn(null);
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Review review = submissionService.submit(member, problem);
 
         assertFalse(review.isCorrect());
-        assertNull(review.getAnswer());
+        assertFalse(review.hasCommandHistory());
     }
 
     @Test
-    @DisplayName("풀이 세션이 없으면 제출 기록을 남기지 않는다")
+    @DisplayName("풀이 세션이 없으면 명령어 기록과 제출 기록을 남기지 않는다")
     void submit_NoSession() {
         when(problemEnvironmentService.getVerifyScript(problem)).thenReturn("verify");
         when(problemExecutionService.judge(member.getId(), problem.getId(), "verify"))
@@ -76,6 +81,7 @@ class SubmissionServiceTest {
 
         assertThrows(ProblemException.class, () -> submissionService.submit(member, problem));
 
+        verifyNoInteractions(commandHistoryService);
         verify(reviewRepository, never()).save(any());
     }
 
@@ -88,6 +94,17 @@ class SubmissionServiceTest {
 
         assertEquals("a.txt\n", result.output());
         verify(reviewRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("실행할 명령어가 비어 있으면 실행하지 않고 거절한다")
+    void run_BlankCommand() {
+        ProblemException blank = assertThrows(ProblemException.class, () -> submissionService.run(member, problem, " ", "ls"));
+        ProblemException missing = assertThrows(ProblemException.class, () -> submissionService.run(member, problem, null, null));
+
+        assertEquals(ProblemErrorCode.INVALID_COMMAND, blank.getErrorCode());
+        assertEquals(ProblemErrorCode.INVALID_COMMAND, missing.getErrorCode());
+        verifyNoInteractions(problemExecutionService);
     }
 
     @Test

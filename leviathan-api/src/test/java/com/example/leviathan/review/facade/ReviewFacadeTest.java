@@ -7,6 +7,7 @@ import com.example.leviathan.problem.service.ProblemService;
 import com.example.leviathan.review.db.entity.Review;
 import com.example.leviathan.review.db.enums.AnswerVisibility;
 import com.example.leviathan.review.facade.response.ReviewResponse;
+import com.example.leviathan.review.service.CommandHistoryService;
 import com.example.leviathan.review.service.ReviewService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +21,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,6 +37,9 @@ class ReviewFacadeTest {
 
     @Mock
     private MemberService memberService;
+
+    @Mock
+    private CommandHistoryService commandHistoryService;
 
     @InjectMocks
     private ReviewFacade reviewFacade;
@@ -98,6 +105,7 @@ class ReviewFacadeTest {
     void findByReviewId_VisibleToOwnerAndAdminOnly() {
         Review review = new Review(problem, owner, "secret", Review.RIGHT);
         when(reviewService.getById(100L)).thenReturn(review);
+        when(commandHistoryService.read(review)).thenReturn("secret");
         when(memberService.getMemberId(1L)).thenReturn(owner);
         when(memberService.getMemberId(2L)).thenReturn(other);
         when(memberService.getMemberId(3L)).thenReturn(admin);
@@ -105,6 +113,18 @@ class ReviewFacadeTest {
         assertEquals("secret", reviewFacade.findByReviewId(100L, 1L).answer());
         assertEquals("secret", reviewFacade.findByReviewId(100L, 3L).answer());
         assertNull(reviewFacade.findByReviewId(100L, 2L).answer());
+        verify(commandHistoryService, times(2)).read(review);
+    }
+
+    @Test
+    @DisplayName("목록 조회는 저장소에 있는 명령어 기록을 읽지 않는다")
+    void findByMemberIdReview_DoesNotReadCommandHistory() {
+        Review review = Review.submit(problem, owner, "submissions/abc/", true);
+        when(memberService.getMemberId(1L)).thenReturn(owner);
+        when(reviewService.findByMember(owner)).thenReturn(List.of(review));
+
+        assertNull(reviewFacade.findByMemberIdReview(1L).get(0).answer());
+        verifyNoInteractions(commandHistoryService);
     }
 
     private Member member(final Long id, final Member member) {

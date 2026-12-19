@@ -20,6 +20,7 @@ public enum ProblemErrorCode implements ErrorCode {
     PROBLEM_IMAGE_FETCH_FAILED("P-50009", "문제 환경 이미지를 가져오는 중 오류가 발생했습니다."),
     INVALID_PROMPT("P-40004", "요청하신 내용은 리눅스 실습 문제로 부적절합니다."),
     INVALID_PROBLEM_LEVEL("P-40007", "난이도는 1부터 5 사이여야 합니다."),
+    INVALID_COMMAND("P-40011", "실행할 명령어를 입력해 주세요."),
     PROBLEM_GENERATION_NOT_FOUND("P-40408", "존재하지 않는 문제 생성 요청입니다."),
     PROBLEM_GENERATION_IN_PROGRESS("P-40909", "이미 생성 중인 문제가 있습니다."),
     PROBLEM_GENERATION_NOT_READY("P-40910", "확정할 수 있는 상태의 문제 생성 요청이 아닙니다."),

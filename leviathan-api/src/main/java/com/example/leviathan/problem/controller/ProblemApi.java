@@ -59,8 +59,9 @@ public interface ProblemApi {
 	@ApiResponse(responseCode = "200", description = "세션 종료 성공")
 	ResponseEntity<LeviathanResponse<Void>> stopProblem(@Parameter(hidden = true) @LoginId final Long memberId);
 
-	@Operation(summary = "명령어 실행", description = "세션 컨테이너에서 명령어를 실행하고 결과를 반환합니다. 채점은 하지 않지만, 바뀐 컨테이너 상태는 제출할 때 채점 대상이 됩니다. typedCommand는 세션의 명령어 기록에 추가됩니다.")
+	@Operation(summary = "명령어 실행", description = "세션 컨테이너에서 명령어를 실행하고 결과를 반환합니다. 채점은 하지 않지만, 바뀐 컨테이너 상태는 제출할 때 채점 대상이 됩니다. typedCommand는 세션의 명령어 기록에 추가되며 2,000자까지만 기록합니다.")
 	@ApiResponse(responseCode = "200", description = "실행 결과")
+	@ApiResponse(responseCode = "400", description = "실행할 명령어가 비어 있음 (P-40011)", content = @Content)
 	@ApiResponse(responseCode = "404", description = "실행 중인 세션 없음 (P-40405)", content = @Content)
 	ResponseEntity<LeviathanResponse<RunProblemResponse>> runProblem(
 			@RequestBody final RunProblemRequest dto,
