@@ -16,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.util.List;
@@ -90,15 +92,17 @@ public class ProblemGenerationService {
             throw new ProblemException(ProblemErrorCode.PROBLEM_GENERATION_NOT_READY);
         }
 
+        Problem problem;
         try {
-            Problem problem = publish(generation, member);
-            generationStore.save(generation.complete(problem.getId()), properties.draftTtl());
-            generationStore.release(generation.memberId(), taskId);
-            discardDraft(taskId);
-            return problem;
-        } finally {
+            problem = publish(generation, member);
+        } catch (RuntimeException e) {
             generationStore.unlock(taskId);
+            throw e;
         }
+
+        registerAfterConfirmation(generation, problem);
+        generationStore.save(generation.complete(problem.getId()), properties.draftTtl());
+        return problem;
     }
 
     public void discard(final String taskId, final Member member) {
@@ -220,6 +224,49 @@ public class ProblemGenerationService {
             problemExecutionService.discardDraft(taskId);
         } catch (RuntimeException e) {
             log.warn("Failed to discard problem draft. taskId={}", taskId, e);
+        }
+    }
+
+    private void registerAfterConfirmation(final ProblemGeneration generation, final Problem problem) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(final int status) {
+                if (status == STATUS_COMMITTED) {
+                    finishConfirmation(generation);
+                } else if (status == STATUS_ROLLED_BACK) {
+                    cancelConfirmation(generation, problem);
+                } else {
+                    log.warn("문제 확정 트랜잭션 결과를 알 수 없어 정리하지 않습니다. taskId={}, problemId={}",
+                            generation.taskId(), problem.getId());
+                }
+                unlock(generation.taskId());
+            }
+        });
+    }
+
+    private void finishConfirmation(final ProblemGeneration generation) {
+        try {
+            generationStore.release(generation.memberId(), generation.taskId());
+        } catch (RuntimeException e) {
+            log.warn("문제 생성 요청 점유 해제에 실패했습니다. taskId={}", generation.taskId(), e);
+        }
+        discardDraft(generation.taskId());
+    }
+
+    private void cancelConfirmation(final ProblemGeneration generation, final Problem problem) {
+        discardPublished(problem);
+        try {
+            generationStore.save(generation, properties.draftTtl());
+        } catch (RuntimeException e) {
+            log.warn("확정 취소 후 초안 상태 복구에 실패했습니다. taskId={}", generation.taskId(), e);
+        }
+    }
+
+    private void unlock(final String taskId) {
+        try {
+            generationStore.unlock(taskId);
+        } catch (RuntimeException e) {
+            log.warn("문제 확정 잠금 해제에 실패했습니다. taskId={}", taskId, e);
         }
     }
 

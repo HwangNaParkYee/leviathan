@@ -16,6 +16,9 @@ public class AwsEcrConfig {
         return EcrClient.builder()
                 .region(Region.of(properties.region()))
                 .credentialsProvider(DefaultCredentialsProvider.create())
+                .overrideConfiguration(configuration -> configuration
+                        .apiCallTimeout(properties.apiCallTimeout())
+                        .apiCallAttemptTimeout(properties.apiCallAttemptTimeout()))
                 .build();
     }
 }
