@@ -11,9 +11,11 @@ import com.example.leviathan.review.facade.response.MyPageStatisticsResponse;
 import com.example.leviathan.review.facade.response.ProblemStatisticsResponse;
 import com.example.leviathan.review.facade.response.ReviewResponse;
 import com.example.leviathan.review.facade.response.SolvedProblemResponse;
+import com.example.leviathan.review.service.CommandHistoryService;
 import com.example.leviathan.review.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -26,6 +28,7 @@ public class ReviewFacade {
     private final ReviewService reviewService;
     private final ProblemService problemService;
     private final MemberService memberService;
+    private final CommandHistoryService commandHistoryService;
 
     public List<ReviewResponse> getAllReviews() {
         return toPublicReviewResponses(reviewService.findAll());
@@ -47,9 +50,13 @@ public class ReviewFacade {
         return toReviewResponses(reviewService.findByMember(member));
     }
 
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public ReviewResponse findByReviewId(final Long reviewId, final Long memberId) {
         Member member = memberService.getMemberId(memberId);
-        return ReviewResponse.forViewer(reviewService.getById(reviewId), member);
+        Review review = reviewService.getById(reviewId);
+        String answer = review.isAnswerVisibleTo(member) ? commandHistoryService.read(review) : null;
+
+        return ReviewResponse.of(review, answer);
     }
 
     public List<SolvedProblemResponse> findSolvedProblems(final Long memberId) {

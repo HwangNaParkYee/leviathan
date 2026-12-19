@@ -7,6 +7,7 @@ import com.example.leviathan._common.service.response.ExecutionResponse;
 import com.example.leviathan._common.service.ProblemExecutionService;
 import com.example.leviathan.external.docker.config.DockerProperties;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProblemExecutionServiceImpl implements ProblemExecutionService {
@@ -25,6 +27,12 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     private static final String PROBLEM_LABEL = "problem-id";
     private static final String DRAFT_IMAGE_PREFIX = "draft-";
     private static final String DOCKERFILE = "Dockerfile";
+    private static final int COMMAND_HISTORY_MAX_BYTES = 20_000;
+    private static final int TYPED_COMMAND_MAX_LENGTH = 2_000;
+    private static final String RECORD_AND_RUN =
+            "{ printf '%s\\n' \"$2\" >> ~/.bash_history; } 2>/dev/null; exec bash -c \"$1\"";
+    private static final String READ_COMMAND_HISTORY =
+            "[ -f ~/.bash_history ] || exit 0; tail -c " + COMMAND_HISTORY_MAX_BYTES + " ~/.bash_history";
 
     private final DockerProperties properties;
     private final DockerCommandExecutor executor;
@@ -85,21 +93,43 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
     }
 
     @Override
-    public ExecutionResponse run(final Long memberId, final Long problemId, final String command) {
+    public ExecutionResponse run(final Long memberId, final Long problemId, final String command, final String typedCommand) {
         requireSession(memberId, problemId);
 
         List<String> dockerCommand = dockerExec(sessionName(memberId));
         dockerCommand.add("bash");
         dockerCommand.add("-c");
-        dockerCommand.add(command);
+        if (typedCommand == null || typedCommand.isBlank()) {
+            dockerCommand.add(command);
+        } else {
+            dockerCommand.addAll(List.of(RECORD_AND_RUN, "bash", command, truncate(typedCommand.strip())));
+        }
 
         return executor.execute(dockerCommand);
     }
 
     @Override
-    public ExecutionResponse judge(final Long problemId, final String answer, final String verifyScript) {
-        ensureImage(problemId);
-        return judgeImage(imageName(problemId), String.valueOf(problemId), answer, verifyScript);
+    public String findCommandHistory(final Long memberId) {
+        List<String> dockerCommand = dockerExec(sessionName(memberId));
+        dockerCommand.addAll(List.of("bash", "-c", READ_COMMAND_HISTORY));
+
+        ExecutionResponse result = executor.execute(dockerCommand);
+        if (!result.isSuccess()) {
+            log.warn("명령어 기록을 읽지 못했습니다. memberId={}, exitCode={}", memberId, result.exitCode());
+            return null;
+        }
+        return result.output().isBlank() ? null : result.output().strip();
+    }
+
+    @Override
+    public ExecutionResponse judge(final Long memberId, final Long problemId, final String verifyScript) {
+        requireSession(memberId, problemId);
+
+        ExecutionResponse result = executeScript(sessionName(memberId), verifyScript);
+        if (!result.isCorrect()) {
+            requireSession(memberId, problemId);
+        }
+        return result;
     }
 
     @Override
@@ -221,6 +251,13 @@ public class ProblemExecutionServiceImpl implements ProblemExecutionService {
                 "timeout", "-k", "1", String.valueOf(properties.execTimeout().toSeconds())
         ));
         return command;
+    }
+
+    private String truncate(final String typedCommand) {
+        if (typedCommand.length() <= TYPED_COMMAND_MAX_LENGTH) {
+            return typedCommand;
+        }
+        return typedCommand.substring(0, TYPED_COMMAND_MAX_LENGTH);
     }
 
     private void requireSession(final Long memberId, final Long problemId) {

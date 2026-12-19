@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
@@ -18,6 +19,9 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
             "ORDER BY r.memberId.id, r.createDate ASC")
     List<Object[]> findFirstReviewByProblem(@Param("problemId") final Long problemId);
 
+
+    @Query("SELECT r FROM Review r LEFT JOIN FETCH r.memberId LEFT JOIN FETCH r.problemId WHERE r.id = :reviewId")
+    Optional<Review> findDetailById(@Param("reviewId") final Long reviewId);
 
     List<Review> findByProblemId(final Problem problemId);
 

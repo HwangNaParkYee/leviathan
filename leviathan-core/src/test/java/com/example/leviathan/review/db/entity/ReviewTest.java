@@ -17,7 +17,7 @@ class ReviewTest {
     @Test
     @DisplayName("정답 제출은 isRight가 1이다")
     void submit_Correct() {
-        Review review = Review.submit(problem, member, "ls", true);
+        Review review = Review.submit(problem, member, null, true);
 
         assertTrue(review.isCorrect());
         assertEquals(1L, review.getIsRight());
@@ -27,22 +27,34 @@ class ReviewTest {
     @Test
     @DisplayName("오답 제출은 isRight가 0이다")
     void submit_Wrong() {
-        Review review = Review.submit(problem, member, "ls", false);
+        Review review = Review.submit(problem, member, null, false);
 
         assertFalse(review.isCorrect());
         assertEquals(0L, review.getIsRight());
     }
 
     @Test
+    @DisplayName("제출 기록은 답안 대신 명령어 기록 경로를 가진다")
+    void submit_CommandHistoryPath() {
+        Review withHistory = Review.submit(problem, member, "submissions/abc/", true);
+        Review withoutHistory = Review.submit(problem, member, null, true);
+
+        assertTrue(withHistory.hasCommandHistory());
+        assertEquals("submissions/abc/", withHistory.getCommandHistoryPath());
+        assertNull(withHistory.getAnswer());
+        assertFalse(withoutHistory.hasCommandHistory());
+    }
+
+    @Test
     @DisplayName("제출 직후 답안은 비공개다")
     void answer_PrivateByDefault() {
-        assertFalse(Review.submit(problem, member, "ls", true).isAnswerPublic());
+        assertFalse(Review.submit(problem, member, null, true).isAnswerPublic());
     }
 
     @Test
     @DisplayName("PUBLIC이면 정답 여부와 상관없이 공개된다")
     void answer_Public() {
-        Review wrong = Review.submit(problem, member, "ls", false);
+        Review wrong = Review.submit(problem, member, null, false);
         wrong.changeVisibility(AnswerVisibility.PUBLIC);
 
         assertTrue(wrong.isAnswerPublic());
@@ -51,8 +63,8 @@ class ReviewTest {
     @Test
     @DisplayName("PUBLIC_IF_CORRECT이면 정답일 때만 공개된다")
     void answer_PublicIfCorrect() {
-        Review correct = Review.submit(problem, member, "ls", true);
-        Review wrong = Review.submit(problem, member, "ls", false);
+        Review correct = Review.submit(problem, member, null, true);
+        Review wrong = Review.submit(problem, member, null, false);
         correct.changeVisibility(AnswerVisibility.PUBLIC_IF_CORRECT);
         wrong.changeVisibility(AnswerVisibility.PUBLIC_IF_CORRECT);
 
@@ -68,7 +80,7 @@ class ReviewTest {
         ReflectionTestUtils.setField(member, "id", 1L);
         ReflectionTestUtils.setField(other, "id", 2L);
         ReflectionTestUtils.setField(admin, "id", 3L);
-        Review review = Review.submit(problem, member, "ls", true);
+        Review review = Review.submit(problem, member, null, true);
 
         assertTrue(review.isAnswerVisibleTo(member));
         assertTrue(review.isAnswerVisibleTo(admin));

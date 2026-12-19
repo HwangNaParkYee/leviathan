@@ -32,6 +32,8 @@ public class Review {
 
     private String answer;
 
+    private String commandHistoryPath;
+
     private LocalDateTime createDate;
 
     private Long isRight;
@@ -65,8 +67,14 @@ public class Review {
         return memberId != null && memberId.isSameMember(member);
     }
 
-    public static Review submit(final Problem problem, final Member member, final String answer, final boolean correct) {
-        return new Review(problem, member, answer, correct ? RIGHT : WRONG);
+    public static Review submit(final Problem problem, final Member member, final String commandHistoryPath, final boolean correct) {
+        Review review = new Review(problem, member, null, correct ? RIGHT : WRONG);
+        review.commandHistoryPath = commandHistoryPath;
+        return review;
+    }
+
+    public boolean hasCommandHistory() {
+        return commandHistoryPath != null;
     }
 
     public boolean isCorrect() {

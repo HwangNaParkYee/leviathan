@@ -29,7 +29,7 @@ public class ReviewService {
     }
 
     public Review getById(final Long reviewId) {
-        return reviewRepository.findById(reviewId).orElseThrow(() -> new ReviewException(ReviewErrorCode.REVIEW_NOT_FOUND));
+        return reviewRepository.findDetailById(reviewId).orElseThrow(() -> new ReviewException(ReviewErrorCode.REVIEW_NOT_FOUND));
     }
 
     public List<Review> findByProblem(final Problem problem) {
