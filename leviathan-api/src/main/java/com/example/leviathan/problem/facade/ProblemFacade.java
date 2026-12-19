@@ -72,6 +72,7 @@ public class ProblemFacade {
         problemService.update(member, dto.problemId(), dto.title(), dto.question(), dto.hint(), dto.lv());
     }
 
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void startProblem(final Long memberId, final Long problemId) {
         Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(problemId);
@@ -79,10 +80,12 @@ public class ProblemFacade {
         submissionService.start(member, problem);
     }
 
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void stopProblem(final Long memberId) {
         submissionService.stop(memberService.getMemberId(memberId));
     }
 
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public RunProblemResponse runProblem(final Long memberId, final RunProblemRequest dto) {
         Member member = memberService.getMemberId(memberId);
         Problem problem = problemService.getProblem(dto.problemId());

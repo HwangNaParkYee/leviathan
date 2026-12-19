@@ -9,6 +9,8 @@ import java.time.Duration;
 public record AwsEcrProperties(
         String region,
         String repository,
-        @DefaultValue("5m") Duration transferTimeout
+        @DefaultValue("5m") Duration transferTimeout,
+        @DefaultValue("10s") Duration apiCallTimeout,
+        @DefaultValue("3s") Duration apiCallAttemptTimeout
 ) {
 }
