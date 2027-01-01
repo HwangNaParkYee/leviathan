@@ -32,7 +32,7 @@ jobs:
           echo "${{ secrets.APPLICATION_YML }}" | base64 -d > leviathan-api/src/main/resources/application-build.yml
 
       - name: ⚙️ Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: ✅ Make Gradle Wrapper executable
         run: chmod +x gradlew
